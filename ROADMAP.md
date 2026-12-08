@@ -52,7 +52,7 @@ Verified against each version's published `@angular/core` type declarations (202
 
 | Line | Floor | Adopts | Branch | Status |
 | ---- | ----- | ------ | ------ | ------ |
-| `1.x` | 13 | — (peer range widened to `<23`) | `1.x` | Planned: 1.0.5 |
+| `1.x` | 13 | — (peer range widened to `<23`) | `1.x` | Released [1.0.5](https://github.com/datasage/ngx-card/releases/tag/v1.0.5) |
 | `2.x` | 14.0 | Standalone directives, `inject()` | `2.x` | Planned |
 | `3.x` | 16.1 | `DestroyRef`, input transforms | `3.x` | Planned |
 | `4.x` | 17.2 | Signal inputs, signal queries | `master` | Planned |
