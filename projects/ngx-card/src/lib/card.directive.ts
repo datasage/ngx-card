@@ -3,6 +3,7 @@ import {
   ContentChildren,
   Directive,
   ElementRef,
+  inject,
   Input,
   OnDestroy,
   QueryList,
@@ -52,7 +53,7 @@ function ensureCardJsGlobal(): void {
   }
 }
 
-@Directive({ selector: '[ngxCard],[card]' })
+@Directive({ selector: '[ngxCard],[card]', standalone: true })
 export class NgxCard implements AfterViewInit, OnDestroy {
   @Input() container?: string | HTMLElement;
   @Input('card-width') width?: number;
@@ -90,10 +91,9 @@ export class NgxCard implements AfterViewInit, OnDestroy {
   @ContentChildren(NgxCardCvcTemplate, { descendants: true })
   cvcs!: QueryList<NgxCardCvcTemplate>;
 
+  private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
   private card?: CardInstance;
   private destroyed = false;
-
-  constructor(private element: ElementRef<HTMLElement>) {}
 
   ngAfterViewInit(): void {
     ensureCardJsGlobal();

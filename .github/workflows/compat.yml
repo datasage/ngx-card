@@ -73,6 +73,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # Library floor (2.x): Angular 14.0, pinned minor.
+          - angular: '14.0'
+            node: '18'
           - angular: '14'
             node: '18'
           - angular: '15'

@@ -14,6 +14,7 @@ Release lines, the Angular range each one supports (its peer range), and the par
 
 | Line  | Supports | Compat-verified | Branch | Notes                       |
 | ----- | -------- | --------------- | ------ | --------------------------- |
+| `2.x` | 14.0 – 22 | 14.0 – 22      | `2.x`  | Standalone directives       |
 | `1.x` | 13 – 22  | 14 – 22         | `1.x`  | `CardModule` (NgModule) API |
 
 Angular 13 support on 1.x rests on the library being built with Angular 13; the compat fixture needs Angular 14+.
@@ -40,17 +41,28 @@ GitHub Packages allows anonymous reads of public packages, so no `npm login` is 
 
 ## Usage
 
-Import `CardModule` into the NgModule that declares the component using the directives:
+Import the directives into the standalone component (or NgModule) that uses them:
 
 ```ts
-import { CardModule } from '@datasage/ngx-card';
+import { Component } from '@angular/core';
+import {
+  NgxCard,
+  NgxCardCvcTemplate,
+  NgxCardExpiryTemplate,
+  NgxCardNameTemplate,
+  NgxCardNumberTemplate,
+} from '@datasage/ngx-card';
 
-@NgModule({
-  imports: [CardModule],
-  declarations: [MyComponent],
+@Component({
+  selector: 'app-payment',
+  standalone: true,
+  imports: [NgxCard, NgxCardNumberTemplate, NgxCardNameTemplate, NgxCardExpiryTemplate, NgxCardCvcTemplate],
+  templateUrl: './payment.component.html',
 })
-export class MyModule {}
+export class PaymentComponent {}
 ```
+
+`CardModule` still imports and re-exports the same directives for NgModule-based code, but it is deprecated.
 
 Then add the directives to your form. Both prefixed (`ngxCard*`) and the legacy unprefixed selectors are accepted — pick one style per template:
 

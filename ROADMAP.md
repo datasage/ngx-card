@@ -52,7 +52,7 @@ Verified against each version's published `@angular/core` type declarations (202
 
 | Line | Floor | Adopts | Branch | Status |
 | ---- | ----- | ------ | ------ | ------ |
-| `1.x` | 13 | — (peer range widened to `<23`) | `1.x` | Planned: 1.0.5 |
+| `1.x` | 13 | — (peer range widened to `<23`) | `1.x` | Released [1.0.5](https://github.com/datasage/ngx-card/releases/tag/v1.0.5) |
 | `2.x` | 14.0 | Standalone directives, `inject()` | `2.x` | Planned |
 | `3.x` | 16.1 | `DestroyRef`, input transforms | `3.x` | Planned |
 | `4.x` | 17.2 | Signal inputs, signal queries | `master` | Planned |
@@ -93,6 +93,7 @@ Either path is its own project, separate from version-bump work.
 2. **What is the lowest floor that feature allows?** Apply the floor rule and add a pinned-minor cell for it to `compat.yml`.
 3. **Is there an existing maintenance branch for the current major?** If no, cut `<currentMajor>.x` from `master` BEFORE merging the floor-raising commit, so existing-major users can still get back-ports.
 4. Move the workspace toolchain to the new floor (toolchain rule), adopt the feature, and get the compat matrix green from the floor minor through the latest Angular major.
+   In the same PR, set the library version to the next major's prerelease (`2.0.0-0`). The compat fixture picks the consumer API to test from the installed major, and any Cut Release bump type turns `2.0.0-0` into `2.0.0`.
 5. Dispatch **Cut Release** with `major`.
 
 Step 3 is the easiest one to forget. The release workflow comments in [`.github/workflows/release.yml`](./.github/workflows/release.yml) reference this branching pattern.
