@@ -8,16 +8,9 @@ Companion documents:
 - [`CHANGELOG.md`](./CHANGELOG.md) — what shipped per release.
 - [`.github/workflows/compat.yml`](./.github/workflows/compat.yml) + [`compat/test.sh`](./compat/test.sh) + [`compat/smoke.cjs`](./compat/smoke.cjs) — automated build-and-runtime compat of the branch's own build against released Angular versions.
 
-## Versioning policy (recap)
+## Versioning policy
 
-Library major version maps to the **minimum supported Angular major**:
-
-| Library major | Angular floor |
-| ------------- | ------------- |
-| `1.x`         | 13            |
-| `2.x`         | 14            |
-| ...           | ...           |
-| `N.x`         | `N + 12`      |
+**Library majors go up by one each time we adopt an Angular feature that raises the floor.** Each line's floor is recorded in the rung plan below and in the README's release-lines table. *Decided 2026-12-08*, replacing the earlier "major N → Angular ≥ N + 12" mapping, which skipped numbers whenever a rung jumped more than one Angular major.
 
 A single library major can — and should — span multiple Angular versions when it remains compatible. **Bump major only when the floor actually rises** (i.e., we adopt an API not present in the current floor). New Angular major releases are NOT in themselves a reason to cut a new library major: widen the peer dep upper bound on the existing major and ship a patch.
 
@@ -43,12 +36,12 @@ Verified against each version's published `@angular/core` type declarations (202
 | ----- | ------ | ------ | ---- | ------ |
 | **Standalone directives** (consumers import directives directly; `CardModule` kept as a deprecated shim) | 14.0 | 15.0 | **2.x** | **High.** The most consumer-visible improvement. |
 | **`inject()` for DI** (replace constructor injection) | 14.0 | 14.0 | 2.x | Low-medium. Internal; changes the exported `NgxCardFieldTemplate` constructor. |
-| **`DestroyRef`** (replace `OnDestroy` + the `destroyed` flag guarding the dynamic `import('card')`) | 16.0 | 16.0 | **4.x** | Medium. Removes the awkward flag. |
-| **Input `transform` + `numberAttribute` / `booleanAttribute`** | 16.1 | 16.1 | 4.x | **Medium, consumer-visible.** `card-width="500"` (as the README shows) fails `strictTemplates` on 1.x/2.x because the input is `number`; `debug` / `formatting` can be bare attributes. Also collapses the `messages` / `placeholders` setter+getter pairs. |
+| **`DestroyRef`** (replace `OnDestroy` + the `destroyed` flag guarding the dynamic `import('card')`) | 16.0 | 16.0 | **3.x** | Medium. Removes the awkward flag. |
+| **Input `transform` + `numberAttribute` / `booleanAttribute`** | 16.1 | 16.1 | 3.x | **Medium, consumer-visible.** `card-width="500"` (as the README shows) fails `strictTemplates` on 1.x/2.x because the input is `number`; `debug` / `formatting` can be bare attributes. Also collapses the `messages` / `placeholders` setter+getter pairs. |
 | **Signals** (`signal()`) | 16.0 | 17.0 | n/a | None on its own. Only useful alongside signal inputs, which bring `computed()`. |
-| **Signal inputs** (`input()`) | 17.1 | 19.0 | **5.x** | Medium. Cleaner declarations. Programmatic readers of the directive (`card.container`) now call a signal. |
-| **Signal queries** (`contentChildren()`) | 17.2 | 19.0 | 5.x | Low-medium. Replaces the four `@ContentChildren` / `QueryList` fields. Sets the 5.x floor at 17.2. |
-| **`HostAttributeToken`** (`inject()` replacement for `@Attribute`) | 17.3 | 17.3 | not adopted | Would raise the 5.x floor from 17.2 for no consumer benefit. Read the static `name` attribute another way. |
+| **Signal inputs** (`input()`) | 17.1 | 19.0 | **4.x** | Medium. Cleaner declarations. Programmatic readers of the directive (`card.container`) now call a signal. |
+| **Signal queries** (`contentChildren()`) | 17.2 | 19.0 | 4.x | Low-medium. Replaces the four `@ContentChildren` / `QueryList` fields. Sets the 4.x floor at 17.2. |
+| **`HostAttributeToken`** (`inject()` replacement for `@Attribute`) | 17.3 | 17.3 | not adopted | Would raise the 4.x floor from 17.2 for no consumer benefit. Read the static `name` attribute another way. |
 | **Required inputs** | 16.0 | 16.0 | n/a | None — no required inputs. |
 | **Typed forms, `NgOptimizedImage`, control flow, `@defer`** | 14–17 | — | n/a | None — attribute directives with no templates or forms API. |
 | **Zoneless** | 18 (exp.) | 20 | **no rung** | None needed. card.js manipulates the DOM itself and the directive never relies on zone-triggered change detection. Angular 21+ scaffolds are zoneless and the compat smoke test passes there on 1.x already. |
@@ -61,13 +54,10 @@ Verified against each version's published `@angular/core` type declarations (202
 | ---- | ----- | ------ | ------ | ------ |
 | `1.x` | 13 | — (peer range widened to `<23`) | `1.x` | Planned: 1.0.5 |
 | `2.x` | 14.0 | Standalone directives, `inject()` | `2.x` | Planned |
-| `4.x` | 16.1 | `DestroyRef`, input transforms | `4.x` | Planned |
-| `5.x` | 17.2 | Signal inputs, signal queries | `master` | Planned |
+| `3.x` | 16.1 | `DestroyRef`, input transforms | `3.x` | Planned |
+| `4.x` | 17.2 | Signal inputs, signal queries | `master` | Planned |
 
-Why not other numbers:
-
-- **3.x (Angular 15)** — nothing to adopt. Standalone became stable in 15, but under the floor rule it ships in 2.x at 14.0.
-- **6.x–10.x (Angular 18–22)** — nothing the library needs. Signal APIs reaching stable in 19 does not justify cutting off 17.2–18 (floor rule), and zoneless needs no API.
+No rung for Angular 15 or 18–22: nothing there that the library needs. Standalone became stable in 15 but works from 14.0 (floor rule). Signal APIs reaching stable in 19 does not justify cutting off 17.2–18, and zoneless needs no API.
 
 `CardModule` stays as a deprecated shim on every rung. Removing it would only break people, so its removal is a separate, optional major (see triggers below).
 
@@ -103,7 +93,7 @@ Either path is its own project, separate from version-bump work.
 2. **What is the lowest floor that feature allows?** Apply the floor rule and add a pinned-minor cell for it to `compat.yml`.
 3. **Is there an existing maintenance branch for the current major?** If no, cut `<currentMajor>.x` from `master` BEFORE merging the floor-raising commit, so existing-major users can still get back-ports.
 4. Move the workspace toolchain to the new floor (toolchain rule), adopt the feature, and get the compat matrix green from the floor minor through the latest Angular major.
-5. Dispatch **Cut Release** with the exact version (`version: 4.0.0`), because policy majors skip numbers.
+5. Dispatch **Cut Release** with `major`.
 
 Step 3 is the easiest one to forget. The release workflow comments in [`.github/workflows/release.yml`](./.github/workflows/release.yml) reference this branching pattern.
 

@@ -8,16 +8,7 @@ Angular wrapper for [card.js](https://github.com/jessepollak/card).
 
 ## Compatibility
 
-Library major versions track the minimum supported Angular version:
-
-| @datasage/ngx-card | Angular floor |
-| ------------------ | ------------- |
-| `1.x`              | 13            |
-| `2.x`              | 14            |
-| ...                | ...           |
-| `N.x`              | `N + 12`      |
-
-A single library major can span multiple Angular majors when no API change forces the floor up. Pick the major matching your Angular floor; the upper bound widens over patch releases as new Angular majors are verified.
+A new library major ships each time the library adopts an Angular feature that raises its minimum Angular version. A single major spans every Angular version it stays compatible with, and its upper bound widens over patch releases as new Angular majors are verified. Pick the newest line whose floor your app meets.
 
 Release lines and the Angular range each one is verified against (build plus runtime smoke test, see [`compat/`](./compat)):
 
