@@ -1,0 +1,132 @@
+# Dependabot version updates. Dependabot alerts and security updates are
+# enabled in the repository settings; security updates honour the ignore
+# rules below too.
+#
+# master builds the latest release line with its floor's Angular toolchain
+# (ROADMAP.md "Toolchain rule"), so updates that would move the workspace
+# past that toolchain are ignored. Moving the toolchain is part of cutting a
+# rung, not a Dependabot PR.
+#
+# Maintenance branches (1.x, 2.x, 3.x) get GitHub Actions updates only:
+# their toolchains stay at their floors and they exist for back-port
+# releases. When a new maintenance branch is cut, add an entry for it below
+# (ROADMAP.md "Cutting a rung").
+#
+# Actions are pinned to commit SHAs with a version comment; Dependabot
+# updates both.
+
+version: 2
+updates:
+  # Workspace toolchain and dev tooling (root package.json, master only).
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: build
+      include: scope
+    groups:
+      # Released in lockstep; must move together.
+      angular-toolchain:
+        patterns:
+          - '@angular/*'
+          - '@angular-devkit/*'
+          - '@angular-eslint/*'
+          - 'ng-packagr'
+          - 'zone.js'
+          - 'typescript'
+        update-types: [minor, patch]
+      workspace-tooling:
+        patterns: ['*']
+        update-types: [minor, patch]
+    ignore:
+      # The floor's Angular major is the toolchain.
+      - dependency-name: '@angular/*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@angular-devkit/*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@angular-eslint/*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'ng-packagr'
+        update-types: ['version-update:semver-major']
+      # @angular/compiler-cli caps TypeScript by minor (17.3: < 5.5).
+      - dependency-name: 'typescript'
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
+      # 0.x: each minor pairs with an Angular major.
+      - dependency-name: 'zone.js'
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
+      # Outside @angular/core's rxjs peer range.
+      - dependency-name: 'rxjs'
+        update-types: ['version-update:semver-major']
+      # Pinned to what the floor's angular-eslint supports.
+      - dependency-name: '@typescript-eslint/*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'eslint'
+        update-types: ['version-update:semver-major']
+      # Types for the oldest Node the workspace CI builds on.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+
+  # The published library's runtime dependencies. Peer ranges are set by
+  # the compat matrix, not by Dependabot. `widen` keeps consumers' existing
+  # versions in range.
+  - package-ecosystem: npm
+    directory: /projects/ngx-card
+    schedule:
+      interval: monthly
+    versioning-strategy: widen
+    allow:
+      - dependency-name: card
+      - dependency-name: tslib
+    commit-message:
+      prefix: fix
+      include: scope
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: ci
+      include: scope
+    groups:
+      github-actions:
+        patterns: ['*']
+
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: '3.x'
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: ci
+      include: scope
+    groups:
+      github-actions:
+        patterns: ['*']
+
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: '2.x'
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: ci
+      include: scope
+    groups:
+      github-actions:
+        patterns: ['*']
+
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: '1.x'
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: ci
+      include: scope
+    groups:
+      github-actions:
+        patterns: ['*']

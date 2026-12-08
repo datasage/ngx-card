@@ -92,6 +92,7 @@ Either path is its own project, separate from version-bump work.
 1. **Is there a feature on the ladder whose payoff justifies a new line?** If it needs no floor bump, ship it in a minor on the current line instead.
 2. **What is the lowest floor that feature allows?** Apply the floor rule and add a pinned-minor cell for it to `compat.yml`.
 3. **Is there an existing maintenance branch for the current major?** If no, cut `<currentMajor>.x` from `master` BEFORE merging the floor-raising commit, so existing-major users can still get back-ports.
+   Add a `github-actions` entry targeting the new branch to [`.github/dependabot.yml`](./.github/dependabot.yml), so its pinned actions keep getting updates.
 4. Move the workspace toolchain to the new floor (toolchain rule), adopt the feature, and get the compat matrix green from the floor minor through the latest Angular major.
    In the same PR, set the library version to the next major's prerelease (`2.0.0-0`). The compat fixture picks the consumer API to test from the installed major, and any Cut Release bump type turns `2.0.0-0` into `2.0.0`.
 5. Dispatch **Cut Release** with `major`.
