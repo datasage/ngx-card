@@ -66,7 +66,7 @@ Verified against each version's published `@angular/core` type declarations (202
 | `1.x` | 13 | — (peer range widened to `<23`) | `1.x` | Released [1.0.5](https://github.com/datasage/ngx-card/releases/tag/v1.0.5) |
 | `2.x` | 14.0 | Standalone directives, `inject()` | `2.x` | Released [2.0.0](https://github.com/datasage/ngx-card/releases/tag/v2.0.0) |
 | `3.x` | 16.1 | `DestroyRef`, input transforms | `3.x` | Released [3.0.0](https://github.com/datasage/ngx-card/releases/tag/v3.0.0) |
-| `4.x` | 17.2 | Signal inputs, signal queries | `master` (moves to `4.x` before the 5.x toolchain PR merges) | Released [4.0.0](https://github.com/datasage/ngx-card/releases/tag/v4.0.0) |
+| `4.x` | 17.2 | Signal inputs, signal queries | `4.x` | Released [4.0.0](https://github.com/datasage/ngx-card/releases/tag/v4.0.0) |
 | `5.x` | 21.0 | Native card engine with a component-first API; Angular 21 toolchain | `master` | Planned — see [5.x plan](#5x-plan) |
 
 No rung for Angular 15 or 18–22: nothing there that the library needs. Standalone became stable in 15 but works from 14.0 (floor rule). Signal APIs reaching stable in 19 does not justify cutting off 17.2–18, and zoneless needs no API. 5.x's floor of 21 comes from the support bound, not from an API.
