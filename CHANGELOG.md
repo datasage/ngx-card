@@ -1,3 +1,24 @@
+# [3.0.0](https://github.com/datasage/ngx-card/compare/v2.0.0...v3.0.0) (2026-12-08)
+
+
+### Features
+
+* **lib:** adopt DestroyRef and input transforms ([352f869](https://github.com/datasage/ngx-card/commit/352f86933a7c648a737bc882893f035449da84d8))
+* **lib:** raise the peer floor to Angular 16.1 and document 3.x inputs ([e7ab217](https://github.com/datasage/ngx-card/commit/e7ab217749652b2569a0e278147305e5bef0d97e))
+
+
+### BREAKING CHANGES
+
+* **lib:** requires Angular 16.1 or newer, and rxjs (already a peer
+of @angular/core) is now a direct peer. NgxCard no longer implements
+OnDestroy. Binding `[formatting]="undefined"` now disables formatting
+(booleanAttribute) where card.js previously fell back to its default of
+true.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+
+
 # [2.0.0](https://github.com/datasage/ngx-card/compare/v1.0.5...v2.0.0) (2026-12-08)
 
 
