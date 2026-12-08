@@ -19,6 +19,12 @@ Library major versions track the minimum supported Angular version:
 
 A single library major can span multiple Angular majors when no API change forces the floor up. Pick the major matching your Angular floor; the upper bound widens over patch releases as new Angular majors are verified.
 
+Release lines and the Angular range each one is verified against (build plus runtime smoke test, see [`compat/`](./compat)):
+
+| Line  | Angular       | Branch | Notes                          |
+| ----- | ------------- | ------ | ------------------------------ |
+| `1.x` | 13 – 22       | `1.x`  | `CardModule` (NgModule) API    |
+
 For the strategic plan — when and why we'd cut new majors, the adoption ladder for Angular features (standalone, signals, etc.), and the "stay on 1.x indefinitely unless concrete demand forces a bump" default posture — see [`ROADMAP.md`](./ROADMAP.md).
 
 ## Installation
@@ -61,7 +67,7 @@ Then add the directives to your form. Both prefixed (`ngxCard*`) and the legacy 
 <form
   ngxCard
   container=".card-container"
-  card-width="500"
+  [card-width]="500"
   [messages]="messages"
   [placeholders]="placeholders"
   [masks]="masks"
