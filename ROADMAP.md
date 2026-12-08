@@ -37,7 +37,7 @@ Verified against each version's published `@angular/core` type declarations (202
 | **Standalone directives** (consumers import directives directly; `CardModule` kept as a deprecated shim) | 14.0 | 15.0 | **2.x** | **High.** The most consumer-visible improvement. |
 | **`inject()` for DI** (replace constructor injection) | 14.0 | 14.0 | 2.x | Low-medium. Internal; changes the exported `NgxCardFieldTemplate` constructor. |
 | **`DestroyRef`** (replace `OnDestroy` + the `destroyed` flag guarding the dynamic `import('card')`) | 16.0 | 16.0 | **3.x** | Medium. Removes the awkward flag. |
-| **Input `transform` + `numberAttribute` / `booleanAttribute`** | 16.1 | 16.1 | 3.x | **Medium, consumer-visible.** `card-width="500"` (as the README shows) fails `strictTemplates` on 1.x/2.x because the input is `number`; `debug` / `formatting` can be bare attributes. Also collapses the `messages` / `placeholders` setter+getter pairs. |
+| **Input `transform` + `numberAttribute` / `booleanAttribute`** | 16.1 | 16.1 | 3.x | **Medium, consumer-visible.** `card-width="500"` (as the 1.x README showed) fails `strictTemplates` on 1.x/2.x because the input is `number`; `debug` / `formatting` can be bare attributes. Also collapses the `messages` / `placeholders` setter+getter pairs. |
 | **Signals** (`signal()`) | 16.0 | 17.0 | n/a | None on its own. Only useful alongside signal inputs, which bring `computed()`. |
 | **Signal inputs** (`input()`) | 17.1 | 19.0 | **4.x** | Medium. Cleaner declarations. Programmatic readers of the directive (`card.container`) now call a signal. |
 | **Signal queries** (`contentChildren()`) | 17.2 | 19.0 | 4.x | Low-medium. Replaces the four `@ContentChildren` / `QueryList` fields. Sets the 4.x floor at 17.2. |
