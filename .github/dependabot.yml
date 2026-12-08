@@ -12,7 +12,7 @@
 # past that toolchain are ignored. Moving the toolchain is part of cutting a
 # rung, not a Dependabot PR.
 #
-# Maintenance branches (1.x, 2.x, 3.x) get GitHub Actions updates only:
+# Maintenance branches (1.x-4.x) get GitHub Actions updates only:
 # their toolchains stay at their floors and they exist for back-port
 # releases. When a new maintenance branch is cut, add an entry for it below
 # (ROADMAP.md "Cutting a rung").
@@ -98,6 +98,18 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    commit-message:
+      prefix: ci
+      include: scope
+    groups:
+      github-actions:
+        patterns: ['*']
+
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: '4.x'
+    schedule:
+      interval: monthly
     commit-message:
       prefix: ci
       include: scope

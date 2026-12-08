@@ -14,7 +14,7 @@ Release lines, the Angular range each one supports (its peer range), and the par
 
 | Line  | Supports | Compat-verified | Branch   | Notes                       |
 | ----- | -------- | --------------- | -------- | --------------------------- |
-| `4.x` | 17.2 – 22 | 17.2 – 22      | `master` | Signal inputs and queries   |
+| `4.x` | 17.2 – 22 | 17.2 – 22      | `4.x`    | Signal inputs and queries   |
 | `3.x` | 16.1 – 22 | 16.1 – 22      | `3.x`    | Attribute-friendly inputs   |
 | `2.x` | 14.0 – 22 | 14.0 – 22      | `2.x`    | Standalone directives       |
 | `1.x` | 13 – 22  | 14 – 22         | `1.x`    | `CardModule` (NgModule) API |
