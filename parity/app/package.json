@@ -1,0 +1,19 @@
+{
+  "name": "ngx-card-parity-app",
+  "private": true,
+  "description": "Harness app template for parity/run.sh; the library under test is added at build time.",
+  "dependencies": {
+    "@angular/common": "~21.2.27",
+    "@angular/compiler": "~21.2.27",
+    "@angular/core": "~21.2.27",
+    "@angular/platform-browser": "~21.2.27",
+    "rxjs": "~7.8.2",
+    "tslib": "^2.8.1"
+  },
+  "devDependencies": {
+    "@angular/build": "~21.2.32",
+    "@angular/cli": "~21.2.32",
+    "@angular/compiler-cli": "~21.2.27",
+    "typescript": "~5.9.3"
+  }
+}

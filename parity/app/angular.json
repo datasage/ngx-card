@@ -1,0 +1,41 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "cli": {
+    "analytics": false
+  },
+  "projects": {
+    "v4": {
+      "projectType": "application",
+      "root": "",
+      "sourceRoot": "v4",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "v4/main.ts",
+            "index": "v4/index.html",
+            "tsConfig": "tsconfig.v4.json",
+            "styles": [
+              "styles.css",
+              "node_modules/card/lib/card.css"
+            ],
+            "outputPath": {
+              "base": "dist/v4",
+              "browser": ""
+            },
+            "allowedCommonJsDependencies": [
+              "card",
+              "payment",
+              "qj",
+              "node.extend"
+            ],
+            "optimization": true,
+            "outputHashing": "none",
+            "sourceMap": false
+          }
+        }
+      }
+    }
+  }
+}
