@@ -12,11 +12,12 @@ A new library major ships each time the library adopts an Angular feature that r
 
 Release lines, the Angular range each one supports (its peer range), and the part of that range the compat matrix verifies with a production build plus a runtime smoke test (see [`compat/`](./compat)):
 
-| Line  | Supports | Compat-verified | Branch | Notes                       |
-| ----- | -------- | --------------- | ------ | --------------------------- |
-| `3.x` | 16.1 – 22 | 16.1 – 22      | `3.x`  | Attribute-friendly inputs   |
-| `2.x` | 14.0 – 22 | 14.0 – 22      | `2.x`  | Standalone directives       |
-| `1.x` | 13 – 22  | 14 – 22         | `1.x`  | `CardModule` (NgModule) API |
+| Line  | Supports | Compat-verified | Branch   | Notes                       |
+| ----- | -------- | --------------- | -------- | --------------------------- |
+| `4.x` | 17.2 – 22 | 17.2 – 22      | `master` | Signal inputs and queries   |
+| `3.x` | 16.1 – 22 | 16.1 – 22      | `3.x`    | Attribute-friendly inputs   |
+| `2.x` | 14.0 – 22 | 14.0 – 22      | `2.x`    | Standalone directives       |
+| `1.x` | 13 – 22  | 14 – 22         | `1.x`    | `CardModule` (NgModule) API |
 
 Angular 13 support on 1.x rests on the library being built with Angular 13; the compat fixture needs Angular 14+.
 
@@ -103,6 +104,8 @@ You can use multiple inputs of the same kind (e.g. first/last name) — they wil
 | `masks`        | `Record<string, unknown>`       | —                                                         | Forwarded to card.js                                 |
 | `formatting`   | `boolean`                       | `true`                                                    | Forwarded to card.js. Accepts `formatting="false"` |
 | `debug`        | `boolean`                       | `false`                                                   | Forwarded to card.js. A bare `debug` attribute enables it |
+
+Inputs are signal inputs and the field queries are signal queries, so code holding an `NgxCard` instance reads them by calling them, e.g. `card.messages()`.
 
 ### `[ngxCardNumber]` / `[card-number]`
 ### `[ngxCardName]` / `[card-name]`
