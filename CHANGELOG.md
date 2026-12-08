@@ -1,3 +1,12 @@
+## [1.0.5](https://github.com/datasage/ngx-card/compare/v1.0.4...v1.0.5) (2026-12-08)
+
+
+### Bug Fixes
+
+* **lib:** allow Angular 22 as a peer ([fd6dff2](https://github.com/datasage/ngx-card/commit/fd6dff20fc10cb125316129eb81a11246e08305b))
+
+
+
 # [0.0.0](https://github.com/datasage/ngx-card/compare/v1.0.3...v0.0.0) (2026-12-08)
 
 
