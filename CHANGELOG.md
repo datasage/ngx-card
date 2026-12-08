@@ -1,3 +1,23 @@
+# [4.0.0](https://github.com/datasage/ngx-card/compare/v3.0.0...v4.0.0) (2026-12-08)
+
+
+### Features
+
+* **lib:** adopt signal inputs and signal queries ([5e68d59](https://github.com/datasage/ngx-card/commit/5e68d5916928fc3ee69bd9bd63c3feed934d9f64))
+* **lib:** raise the peer floor to Angular 17.2 and document 4.x ([ef5de1a](https://github.com/datasage/ngx-card/commit/ef5de1aa27e648bb968595058cbadd9451ff6de3))
+
+
+### BREAKING CHANGES
+
+* **lib:** requires Angular 17.2 or newer. Code that reads NgxCard
+inputs or queries from an instance must call them (card.messages(),
+card.numbers()) and can no longer assign them; queries return readonly
+arrays instead of QueryList.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+
+
 # [3.0.0](https://github.com/datasage/ngx-card/compare/v2.0.0...v3.0.0) (2026-12-08)
 
 
