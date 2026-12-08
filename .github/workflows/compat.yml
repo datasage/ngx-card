@@ -1,43 +1,73 @@
 name: Compat Matrix
 
-# Tests @datasage/ngx-card against released Angular major versions by
-# scaffolding a fresh app at each major, installing the published library
-# (with --legacy-peer-deps to bypass narrow peer-dep ranges), and running
-# a production build.
+# Tests @datasage/ngx-card against released Angular versions. The library
+# is built from the checked-out ref and packed once; each matrix cell then
+# scaffolds a fresh app at its Angular version, installs that tarball (with
+# --legacy-peer-deps to bypass narrow peer-dep ranges), runs a production
+# build, and runs a headless-Chrome smoke test against the build
+# (compat/smoke.cjs).
 #
-# Two distinct signals come out of each cell:
-#   - Notice "Peer dep OK"     -> library installs cleanly, peer dep range
-#                                 already permits this version. No action.
+# Signals from each cell:
+#   - Notice "Peer dep OK"     -> the ref's peer dep range already permits
+#                                 this version. No action.
 #   - Warning "Peer dep narrow"-> install would fail without --legacy-peer-deps,
-#                                 but the build still succeeded. Widen the
+#                                 but build + smoke still passed. Widen the
 #                                 library's peerDependencies to include this
-#                                 Angular major, ship a patch release.
-#   - Cell failed              -> code-level incompatibility. Investigate;
-#                                 may indicate the floor needs to rise (cut
-#                                 a new library major).
+#                                 Angular version, ship a patch release.
+#   - Cell failed              -> build-time or runtime incompatibility.
+#                                 Investigate; may indicate the floor needs
+#                                 to rise (cut a new library major).
 #
-# This is BUILD-TIME compat only. Runtime regressions need a real smoke
-# test (Karma/Cypress/Vitest), deferred to a future Angular version.
+# A matrix entry is either a major ("22", latest release of that major) or
+# a pinned minor ("14.0") used to verify the library's floor minor.
 #
-# Runs weekly on a schedule. Dispatch manually after a new Angular major
-# release; add a new row to the matrix below to extend coverage.
-#
-# Each matrix cell pairs an Angular major with a Node version that
+# Each matrix cell pairs an Angular version with a Node version that
 # satisfies that Angular CLI's engines.node range:
 #   - Angular 14-16 -> Node 18
 #   - Angular 17-19 -> Node 20
-#   - Angular 20+   -> Node 22
+#   - Angular 20, 22 -> Node 22
+#   - Angular 21    -> Node 24. npm 10 (Node 22's npm) crashes installing a
+#                      stock Angular 21 scaffold ("Cannot read properties of
+#                      null (reading 'edgesOut')"); npm 11 installs it.
 #
-# Auth: GITHUB_TOKEN (auto-provided) for installing the scoped package
-# from GitHub Packages.
+# Runs on pull requests, weekly on a schedule, and on manual dispatch. Add
+# a row to the matrix below when a new Angular major is released.
 
 on:
+  pull_request:
+    branches: [master, '*.x']
   schedule:
     - cron: '0 6 * * 1'
   workflow_dispatch:
 
 jobs:
+  pack:
+    name: Build and pack library
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: 'npm'
+
+      - run: npm ci
+
+      - run: npm run build
+
+      - run: |
+          mkdir -p "$RUNNER_TEMP/pack"
+          npm pack ./dist/ngx-card --pack-destination "$RUNNER_TEMP/pack"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ngx-card-tarball
+          path: ${{ runner.temp }}/pack/*.tgz
+          if-no-files-found: error
+
   compat:
+    needs: pack
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -58,6 +88,8 @@ jobs:
           - angular: '20'
             node: '22'
           - angular: '21'
+            node: '24'
+          - angular: '22'
             node: '22'
     name: Angular ${{ matrix.angular }} (Node ${{ matrix.node }})
     steps:
@@ -66,10 +98,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node }}.x
-          registry-url: 'https://npm.pkg.github.com'
-          scope: '@datasage'
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: ngx-card-tarball
+          path: ${{ runner.temp }}/pack
 
       - name: Run compat test
-        run: bash compat/test.sh ${{ matrix.angular }}
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          NGX_CARD_TARBALL="$(ls "$RUNNER_TEMP"/pack/*.tgz)" bash compat/test.sh ${{ matrix.angular }}

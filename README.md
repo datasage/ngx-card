@@ -8,18 +8,17 @@ Angular wrapper for [card.js](https://github.com/jessepollak/card).
 
 ## Compatibility
 
-Library major versions track the minimum supported Angular version:
+A new library major ships each time the library adopts an Angular feature that raises its minimum Angular version. A single major spans every Angular version it stays compatible with, and its upper bound widens over patch releases as new Angular majors are verified. Pick the newest line whose floor your app meets.
 
-| @datasage/ngx-card | Angular floor |
-| ------------------ | ------------- |
-| `1.x`              | 13            |
-| `2.x`              | 14            |
-| ...                | ...           |
-| `N.x`              | `N + 12`      |
+Release lines, the Angular range each one supports (its peer range), and the part of that range the compat matrix verifies with a production build plus a runtime smoke test (see [`compat/`](./compat)):
 
-A single library major can span multiple Angular majors when no API change forces the floor up. Pick the major matching your Angular floor; the upper bound widens over patch releases as new Angular majors are verified.
+| Line  | Supports | Compat-verified | Branch | Notes                       |
+| ----- | -------- | --------------- | ------ | --------------------------- |
+| `1.x` | 13 – 22  | 14 – 22         | `1.x`  | `CardModule` (NgModule) API |
 
-For the strategic plan — when and why we'd cut new majors, the adoption ladder for Angular features (standalone, signals, etc.), and the "stay on 1.x indefinitely unless concrete demand forces a bump" default posture — see [`ROADMAP.md`](./ROADMAP.md).
+Angular 13 support on 1.x rests on the library being built with Angular 13; the compat fixture needs Angular 14+.
+
+For the strategic plan — when and why we cut new majors (one per Angular-feature rung, each at the lowest floor it allows) and the adoption ladder for Angular features (standalone, input transforms, signals) — see [`ROADMAP.md`](./ROADMAP.md).
 
 ## Installation
 
@@ -61,7 +60,7 @@ Then add the directives to your form. Both prefixed (`ngxCard*`) and the legacy 
 <form
   ngxCard
   container=".card-container"
-  card-width="500"
+  [card-width]="500"
   [messages]="messages"
   [placeholders]="placeholders"
   [masks]="masks"
