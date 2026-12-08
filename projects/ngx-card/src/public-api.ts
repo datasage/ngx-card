@@ -1,4 +1,10 @@
-export { NgxCard, NgxCardMessages, NgxCardPlaceholders } from './lib/card.directive';
+export {
+  NgxCard,
+  NgxCardMessages,
+  NgxCardMessagesInput,
+  NgxCardPlaceholders,
+  NgxCardPlaceholdersInput,
+} from './lib/card.directive';
 export {
   NgxCardCvcTemplate,
   NgxCardExpiryTemplate,

@@ -14,6 +14,7 @@ Release lines, the Angular range each one supports (its peer range), and the par
 
 | Line  | Supports | Compat-verified | Branch | Notes                       |
 | ----- | -------- | --------------- | ------ | --------------------------- |
+| `3.x` | 16.1 – 22 | 16.1 – 22      | `3.x`  | Attribute-friendly inputs   |
 | `2.x` | 14.0 – 22 | 14.0 – 22      | `2.x`  | Standalone directives       |
 | `1.x` | 13 – 22  | 14 – 22         | `1.x`  | `CardModule` (NgModule) API |
 
@@ -72,7 +73,7 @@ Then add the directives to your form. Both prefixed (`ngxCard*`) and the legacy 
 <form
   ngxCard
   container=".card-container"
-  [card-width]="500"
+  card-width="500"
   [messages]="messages"
   [placeholders]="placeholders"
   [masks]="masks"
@@ -96,12 +97,12 @@ You can use multiple inputs of the same kind (e.g. first/last name) — they wil
 | Input          | Type                            | Default                                                   | Notes                                                |
 | -------------- | ------------------------------- | --------------------------------------------------------- | ---------------------------------------------------- |
 | `container`    | `string \| HTMLElement`         | —                                                         | Selector or DOM element where the card preview lives |
-| `card-width`   | `number`                        | `350`                                                     | Pixel width of the rendered card                     |
+| `card-width`   | `number`                        | `350`                                                     | Pixel width of the rendered card. A plain attribute works: `card-width="500"` |
 | `messages`     | `Partial<NgxCardMessages>`      | `{ validDate: 'valid\\nthru', monthYear: 'month/year' }`  | Translation strings                                  |
 | `placeholders` | `Partial<NgxCardPlaceholders>`  | dotted defaults                                           | Per-field placeholder text                           |
 | `masks`        | `Record<string, unknown>`       | —                                                         | Forwarded to card.js                                 |
-| `formatting`   | `boolean`                       | `true`                                                    | Forwarded to card.js                                 |
-| `debug`        | `boolean`                       | `false`                                                   | Forwarded to card.js                                 |
+| `formatting`   | `boolean`                       | `true`                                                    | Forwarded to card.js. Accepts `formatting="false"` |
+| `debug`        | `boolean`                       | `false`                                                   | Forwarded to card.js. A bare `debug` attribute enables it |
 
 ### `[ngxCardNumber]` / `[card-number]`
 ### `[ngxCardName]` / `[card-name]`

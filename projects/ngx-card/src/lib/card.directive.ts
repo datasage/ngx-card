@@ -1,14 +1,17 @@
 import {
   AfterViewInit,
+  booleanAttribute,
   ContentChildren,
+  DestroyRef,
   Directive,
   ElementRef,
   inject,
   Input,
-  OnDestroy,
+  numberAttribute,
   QueryList,
 } from '@angular/core';
-import type CardCtor from 'card';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { from } from 'rxjs';
 import './card.types';
 import {
   NgxCardCvcTemplate,
@@ -30,8 +33,6 @@ export interface NgxCardPlaceholders {
   cvc: string;
 }
 
-type CardInstance = InstanceType<typeof CardCtor>;
-
 const DEFAULT_PLACEHOLDERS: NgxCardPlaceholders = {
   number: '•••• •••• •••• ••••',
   name: 'Full Name',
@@ -44,6 +45,23 @@ const DEFAULT_MESSAGES: NgxCardMessages = {
   monthYear: 'month/year',
 };
 
+/** Accepted by `[messages]`; omitted keys fall back to the defaults. */
+export type NgxCardMessagesInput = Partial<NgxCardMessages> | null | undefined;
+
+/** Accepted by `[placeholders]`; omitted keys fall back to the defaults. */
+export type NgxCardPlaceholdersInput = Partial<NgxCardPlaceholders> | null | undefined;
+
+// Input transforms. Their parameter types are named aliases because the
+// Angular 16 compiler copies them into the .d.ts and cannot emit an
+// import for a global like Partial (NG3004).
+function withDefaultMessages(value: NgxCardMessagesInput): NgxCardMessages {
+  return { ...DEFAULT_MESSAGES, ...(value ?? {}) };
+}
+
+function withDefaultPlaceholders(value: NgxCardPlaceholdersInput): NgxCardPlaceholders {
+  return { ...DEFAULT_PLACEHOLDERS, ...(value ?? {}) };
+}
+
 // card.js (compiled from CoffeeScript) references `global` at module top
 // level. Browsers don't define `global`. Set it before card.js evaluates.
 function ensureCardJsGlobal(): void {
@@ -54,30 +72,14 @@ function ensureCardJsGlobal(): void {
 }
 
 @Directive({ selector: '[ngxCard],[card]', standalone: true })
-export class NgxCard implements AfterViewInit, OnDestroy {
+export class NgxCard implements AfterViewInit {
   @Input() container?: string | HTMLElement;
-  @Input('card-width') width?: number;
+  @Input({ alias: 'card-width', transform: numberAttribute }) width?: number;
   @Input() masks?: Record<string, unknown>;
-  @Input() formatting = true;
-  @Input() debug = false;
-
-  @Input()
-  set messages(value: Partial<NgxCardMessages> | undefined) {
-    this._messages = { ...DEFAULT_MESSAGES, ...(value ?? {}) };
-  }
-  get messages(): NgxCardMessages {
-    return this._messages;
-  }
-  private _messages: NgxCardMessages = { ...DEFAULT_MESSAGES };
-
-  @Input()
-  set placeholders(value: Partial<NgxCardPlaceholders> | undefined) {
-    this._placeholders = { ...DEFAULT_PLACEHOLDERS, ...(value ?? {}) };
-  }
-  get placeholders(): NgxCardPlaceholders {
-    return this._placeholders;
-  }
-  private _placeholders: NgxCardPlaceholders = { ...DEFAULT_PLACEHOLDERS };
+  @Input({ transform: booleanAttribute }) formatting = true;
+  @Input({ transform: booleanAttribute }) debug = false;
+  @Input({ transform: withDefaultMessages }) messages = withDefaultMessages(undefined);
+  @Input({ transform: withDefaultPlaceholders }) placeholders = withDefaultPlaceholders(undefined);
 
   @ContentChildren(NgxCardNumberTemplate, { descendants: true })
   numbers!: QueryList<NgxCardNumberTemplate>;
@@ -92,17 +94,14 @@ export class NgxCard implements AfterViewInit, OnDestroy {
   cvcs!: QueryList<NgxCardCvcTemplate>;
 
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
-  private card?: CardInstance;
-  private destroyed = false;
+  private readonly destroyRef = inject(DestroyRef);
 
   ngAfterViewInit(): void {
     ensureCardJsGlobal();
-    void import('card').then((mod) => {
-      if (this.destroyed) {
-        return;
-      }
-      const Card = mod.default;
-      this.card = new Card({
+    // If the directive is destroyed before card.js has loaded, the
+    // subscription is already gone and no card is created.
+    from(import('card')).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ default: Card }) => {
+      const card = new Card({
         form: this.element.nativeElement,
         container: this.container,
         width: this.width,
@@ -118,13 +117,8 @@ export class NgxCard implements AfterViewInit, OnDestroy {
         masks: this.masks,
         debug: this.debug,
       });
+      this.destroyRef.onDestroy(() => card.destroy?.());
     });
-  }
-
-  ngOnDestroy(): void {
-    this.destroyed = true;
-    this.card?.destroy?.();
-    this.card = undefined;
   }
 
   private selectorsFor(list: QueryList<NgxCardFieldTemplate>): string {
