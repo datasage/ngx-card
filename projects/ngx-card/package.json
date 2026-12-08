@@ -1,6 +1,6 @@
 {
   "name": "@datasage/ngx-card",
-  "version": "2.0.0-0",
+  "version": "2.0.0",
   "description": "Angular wrapper for card.js (animated credit-card preview). Fork of ihym/ngx-card, modernized for Angular 14+.",
   "keywords": [
     "angular",

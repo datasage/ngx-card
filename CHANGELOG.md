@@ -1,3 +1,25 @@
+# [2.0.0](https://github.com/datasage/ngx-card/compare/v1.0.5...v2.0.0) (2026-12-08)
+
+
+### Features
+
+* **lib:** raise the peer floor to Angular 14.0 and document standalone use ([24a5805](https://github.com/datasage/ngx-card/commit/24a5805392766fed9f64ac9c1f24776714e30254))
+* **lib:** ship the directives as standalone and inject() their deps ([2428996](https://github.com/datasage/ngx-card/commit/24289963a3a327d5a13092b0f20c863f56759d7d))
+
+
+### BREAKING CHANGES
+
+* **lib:** Angular 13 is no longer supported; stay on 1.x.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+* **lib:** requires Angular 14.0 or newer. NgxCardFieldTemplate
+no longer takes constructor arguments; subclasses must drop their
+super(elementRef, name) call. CardModule is deprecated.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+
+
 ## [1.0.5](https://github.com/datasage/ngx-card/compare/v1.0.4...v1.0.5) (2026-12-08)
 
 
