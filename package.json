@@ -22,20 +22,20 @@
     "zone.js": "~0.14.10"
   },
   "devDependencies": {
-    "@angular-devkit/build-angular": "^17.3.17",
+    "@angular-devkit/build-angular": "^22.3.0",
     "@angular-eslint/builder": "^17.5.3",
     "@angular-eslint/eslint-plugin": "^17.5.3",
     "@angular-eslint/eslint-plugin-template": "^17.5.3",
     "@angular-eslint/schematics": "^17.5.3",
     "@angular-eslint/template-parser": "^17.5.3",
     "@angular/cli": "^17.3.17",
-    "@angular/compiler-cli": "^17.3.12",
+    "@angular/compiler-cli": "^22.3.2",
     "@types/node": "18.19.130",
     "@typescript-eslint/eslint-plugin": "7.18.0",
     "@typescript-eslint/parser": "7.18.0",
     "conventional-changelog-cli": "^5.0.0",
     "eslint": "^8.16.0",
-    "ng-packagr": "^17.3.0",
+    "ng-packagr": "^22.3.0",
     "typescript": "~5.4.5"
   }
 }
