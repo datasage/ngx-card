@@ -7,6 +7,7 @@ Companion documents:
 - [`README.md`](./README.md) — versioning policy summary table and consumer-facing usage.
 - [`CHANGELOG.md`](./CHANGELOG.md) — what shipped per release.
 - [`.github/workflows/compat.yml`](./.github/workflows/compat.yml) + [`compat/test.sh`](./compat/test.sh) + [`compat/smoke.cjs`](./compat/smoke.cjs) — automated build-and-runtime compat of the branch's own build against released Angular versions.
+- [`parity/`](./parity/README.md) + [`.github/workflows/parity.yml`](./.github/workflows/parity.yml) — Playwright parity harness: this branch's build against 4.x, scenario by scenario and pixel by pixel.
 
 ## Versioning policy
 

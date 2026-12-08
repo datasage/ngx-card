@@ -1,0 +1,8 @@
+/node_modules
+/dist
+/playwright-report
+/test-results
+/app/node_modules
+/app/dist
+/app/.angular
+/.work

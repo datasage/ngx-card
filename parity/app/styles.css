@@ -1,0 +1,10 @@
+/* Shared by both harness apps so the card renders on identical ground. */
+body {
+  margin: 24px;
+  background: #fff;
+  font-family: Helvetica, Arial, sans-serif;
+}
+
+#preview {
+  margin-bottom: 24px;
+}

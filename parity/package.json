@@ -1,0 +1,11 @@
+{
+  "name": "ngx-card-parity",
+  "private": true,
+  "type": "module",
+  "description": "Playwright parity harness: the 4.x build and this branch's build driven through the same scenarios. Run with parity/run.sh.",
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "pixelmatch": "8.0.0",
+    "pngjs": "7.0.0"
+  }
+}
