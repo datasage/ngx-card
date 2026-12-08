@@ -6,6 +6,8 @@ name: Publish Existing Tag
 #
 # Checks out the supplied tag, builds, publishes to GitHub Packages, and
 # creates the GitHub Release. Does NOT bump the version or push commits.
+# Picks the npm dist-tag the same way Cut Release does
+# (.github/scripts/dist-tag.mjs).
 
 on:
   workflow_dispatch:
@@ -38,10 +40,20 @@ jobs:
 
       - run: npm run build
 
-      - name: Publish to GitHub Packages
-        run: npm publish ./dist/ngx-card
+      - name: Choose npm dist-tag
+        id: dist_tag
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION=$(node -p "require('./projects/ngx-card/package.json').version")
+          TAG=$(node .github/scripts/dist-tag.mjs @datasage/ngx-card "$VERSION")
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Publish to GitHub Packages
+        run: npm publish ./dist/ngx-card --tag "$DIST_TAG"
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DIST_TAG: ${{ steps.dist_tag.outputs.tag }}
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
@@ -49,3 +61,5 @@ jobs:
           tag_name: ${{ inputs.tag }}
           name: ${{ inputs.tag }}
           generate_release_notes: true
+          make_latest: ${{ steps.dist_tag.outputs.tag == 'latest' }}
+          prerelease: ${{ steps.dist_tag.outputs.tag == 'next' }}
