@@ -53,7 +53,9 @@ jobs:
 
       - run: npm run build
 
-      - run: npm pack ./dist/ngx-card --pack-destination "$RUNNER_TEMP/pack"
+      - run: |
+          mkdir -p "$RUNNER_TEMP/pack"
+          npm pack ./dist/ngx-card --pack-destination "$RUNNER_TEMP/pack"
 
       - uses: actions/upload-artifact@v4
         with:
