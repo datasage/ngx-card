@@ -15,8 +15,16 @@ const DIRECTIVES = [
   NgxCardCvcTemplate,
 ];
 
+/**
+ * Re-exports the standalone directives for NgModule-based consumers.
+ *
+ * @deprecated Import the standalone directives instead, e.g.
+ * `imports: [NgxCard, NgxCardNumberTemplate, NgxCardNameTemplate,
+ * NgxCardExpiryTemplate, NgxCardCvcTemplate]`. May be removed in a
+ * future major.
+ */
 @NgModule({
-  declarations: [...DIRECTIVES],
+  imports: [...DIRECTIVES],
   exports: [...DIRECTIVES],
 })
 export class CardModule {}
