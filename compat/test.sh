@@ -49,8 +49,8 @@ echo "::group::Adjust scaffold package.json"
 #   @angular-devkit/* to tilde ranges so the floor minor is what gets tested.
 # - Angular 14-16 ship TS 4.7-5.0, which cannot PARSE @types/node patches
 #   that use TS 5.2+ syntax (Symbol.dispose etc), even with skipLibCheck.
-#   Pin @types/node via overrides there. Newer majors don't need it, and on
-#   Angular 21 the override crashes npm's arborist ("reading 'edgesOut'").
+#   Pin @types/node via overrides there. Newer majors parse current
+#   @types/node, so their scaffold is left as a consumer would have it.
 ANGULAR_VERSION="$ANGULAR_VERSION" ANGULAR_MAJOR="$ANGULAR_MAJOR" node -e "
 const fs = require('fs');
 const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
@@ -146,8 +146,8 @@ echo "::group::Replace fixture with standalone consumer (library $LIB_MAJOR.x AP
 # use it:
 #   1.x  -> CardModule, [card-width] property binding
 #   2.x+ -> standalone directives imported directly
-#   4.x+ -> static card-width="300" (numberAttribute transform; a string
-#           attribute only type-checks under strictTemplates from 4.x)
+#   3.x+ -> static card-width="300" (numberAttribute transform; a string
+#           attribute only type-checks under strictTemplates from 3.x)
 rm -rf src/app
 mkdir -p src/app
 
@@ -158,7 +158,7 @@ else
   CARD_IMPORT="import { CardModule } from '@datasage/ngx-card';"
   CARD_IMPORTS="[CardModule]"
 fi
-if [ "$LIB_MAJOR" -ge 4 ]; then
+if [ "$LIB_MAJOR" -ge 3 ]; then
   WIDTH_BINDING='card-width="300"'
 else
   WIDTH_BINDING='[card-width]="300"'
