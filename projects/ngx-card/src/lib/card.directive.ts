@@ -1,14 +1,13 @@
 import {
   AfterViewInit,
   booleanAttribute,
-  ContentChildren,
+  contentChildren,
   DestroyRef,
   Directive,
   ElementRef,
   inject,
-  Input,
+  input,
   numberAttribute,
-  QueryList,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { from } from 'rxjs';
@@ -51,9 +50,8 @@ export type NgxCardMessagesInput = Partial<NgxCardMessages> | null | undefined;
 /** Accepted by `[placeholders]`; omitted keys fall back to the defaults. */
 export type NgxCardPlaceholdersInput = Partial<NgxCardPlaceholders> | null | undefined;
 
-// Input transforms. Their parameter types are named aliases because the
-// Angular 16 compiler copies them into the .d.ts and cannot emit an
-// import for a global like Partial (NG3004).
+// Input transforms. Their parameter types are the exported aliases so
+// consumers see named types for what the inputs accept.
 function withDefaultMessages(value: NgxCardMessagesInput): NgxCardMessages {
   return { ...DEFAULT_MESSAGES, ...(value ?? {}) };
 }
@@ -73,25 +71,23 @@ function ensureCardJsGlobal(): void {
 
 @Directive({ selector: '[ngxCard],[card]', standalone: true })
 export class NgxCard implements AfterViewInit {
-  @Input() container?: string | HTMLElement;
-  @Input({ alias: 'card-width', transform: numberAttribute }) width?: number;
-  @Input() masks?: Record<string, unknown>;
-  @Input({ transform: booleanAttribute }) formatting = true;
-  @Input({ transform: booleanAttribute }) debug = false;
-  @Input({ transform: withDefaultMessages }) messages = withDefaultMessages(undefined);
-  @Input({ transform: withDefaultPlaceholders }) placeholders = withDefaultPlaceholders(undefined);
+  readonly container = input<string | HTMLElement>();
+  readonly width = input<number | undefined, unknown>(undefined, {
+    alias: 'card-width',
+    transform: numberAttribute,
+  });
+  readonly masks = input<Record<string, unknown>>();
+  readonly formatting = input(true, { transform: booleanAttribute });
+  readonly debug = input(false, { transform: booleanAttribute });
+  readonly messages = input(withDefaultMessages(undefined), { transform: withDefaultMessages });
+  readonly placeholders = input(withDefaultPlaceholders(undefined), {
+    transform: withDefaultPlaceholders,
+  });
 
-  @ContentChildren(NgxCardNumberTemplate, { descendants: true })
-  numbers!: QueryList<NgxCardNumberTemplate>;
-
-  @ContentChildren(NgxCardNameTemplate, { descendants: true })
-  names!: QueryList<NgxCardNameTemplate>;
-
-  @ContentChildren(NgxCardExpiryTemplate, { descendants: true })
-  expiries!: QueryList<NgxCardExpiryTemplate>;
-
-  @ContentChildren(NgxCardCvcTemplate, { descendants: true })
-  cvcs!: QueryList<NgxCardCvcTemplate>;
+  readonly numbers = contentChildren(NgxCardNumberTemplate, { descendants: true });
+  readonly names = contentChildren(NgxCardNameTemplate, { descendants: true });
+  readonly expiries = contentChildren(NgxCardExpiryTemplate, { descendants: true });
+  readonly cvcs = contentChildren(NgxCardCvcTemplate, { descendants: true });
 
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly destroyRef = inject(DestroyRef);
@@ -103,25 +99,25 @@ export class NgxCard implements AfterViewInit {
     from(import('card')).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ default: Card }) => {
       const card = new Card({
         form: this.element.nativeElement,
-        container: this.container,
-        width: this.width,
+        container: this.container(),
+        width: this.width(),
         formSelectors: {
-          numberInput: this.selectorsFor(this.numbers),
-          expiryInput: this.selectorsFor(this.expiries),
-          cvcInput: this.selectorsFor(this.cvcs),
-          nameInput: this.selectorsFor(this.names),
+          numberInput: this.selectorsFor(this.numbers()),
+          expiryInput: this.selectorsFor(this.expiries()),
+          cvcInput: this.selectorsFor(this.cvcs()),
+          nameInput: this.selectorsFor(this.names()),
         },
-        formatting: this.formatting,
-        messages: this.messages,
-        placeholders: this.placeholders,
-        masks: this.masks,
-        debug: this.debug,
+        formatting: this.formatting(),
+        messages: this.messages(),
+        placeholders: this.placeholders(),
+        masks: this.masks(),
+        debug: this.debug(),
       });
       this.destroyRef.onDestroy(() => card.destroy?.());
     });
   }
 
-  private selectorsFor(list: QueryList<NgxCardFieldTemplate>): string {
+  private selectorsFor(list: readonly NgxCardFieldTemplate[]): string {
     return list
       .map(
         (tpl) =>
