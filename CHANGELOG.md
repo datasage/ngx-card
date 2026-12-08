@@ -1,3 +1,12 @@
+# [0.0.0](https://github.com/datasage/ngx-card/compare/v1.0.3...v0.0.0) (2026-12-08)
+
+
+### Bug Fixes
+
+* **lib:** allow Angular 14 through 21 as a peer ([83d26c3](https://github.com/datasage/ngx-card/commit/83d26c329bd1d2f2626a1ae21683d4b4ced579a1))
+
+
+
 # [0.0.0](https://github.com/datasage/ngx-card/compare/v1.0.2...v0.0.0) (2026-05-03)
 
 
