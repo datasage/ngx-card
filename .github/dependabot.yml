@@ -1,6 +1,11 @@
 # Dependabot version updates. Dependabot alerts and security updates are
-# enabled in the repository settings; security updates honour the ignore
-# rules below too.
+# enabled in the repository settings.
+#
+# Security updates do NOT stay within the ignore rules below. To fix an
+# advisory in a transitive toolchain dependency, they move Angular packages
+# across majors (seen 2026-12-08: #18-#34, each moving part of the toolchain
+# from 17 to 20/22, all failing CI). Close those; the fix is the next floor
+# move (ROADMAP.md "Toolchain rule").
 #
 # master builds the latest release line with its floor's Angular toolchain
 # (ROADMAP.md "Toolchain rule"), so updates that would move the workspace
