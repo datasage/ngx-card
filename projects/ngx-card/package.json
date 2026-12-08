@@ -30,7 +30,7 @@
     "registry": "https://npm.pkg.github.com"
   },
   "peerDependencies": {
-    "@angular/core": ">=13.0.0 <14.0.0"
+    "@angular/core": ">=13.0.0 <22.0.0"
   },
   "dependencies": {
     "card": "^2.5.4",
