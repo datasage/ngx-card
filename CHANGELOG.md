@@ -14,8 +14,6 @@ inputs or queries from an instance must call them (card.messages(),
 card.numbers()) and can no longer assign them; queries return readonly
 arrays instead of QueryList.
 
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-
 
 
 # [3.0.0](https://github.com/datasage/ngx-card/compare/v2.0.0...v3.0.0) (2026-12-08)
@@ -35,8 +33,6 @@ OnDestroy. Binding `[formatting]="undefined"` now disables formatting
 (booleanAttribute) where card.js previously fell back to its default of
 true.
 
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-
 
 
 # [2.0.0](https://github.com/datasage/ngx-card/compare/v1.0.5...v2.0.0) (2026-12-08)
@@ -51,13 +47,9 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ### BREAKING CHANGES
 
 * **lib:** Angular 13 is no longer supported; stay on 1.x.
-
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 * **lib:** requires Angular 14.0 or newer. NgxCardFieldTemplate
 no longer takes constructor arguments; subclasses must drop their
 super(elementRef, name) call. CardModule is deprecated.
-
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 
 
 
