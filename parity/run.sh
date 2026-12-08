@@ -80,5 +80,5 @@ if [ "${PARITY_SKIP_BUILD:-}" != 1 ]; then
 fi
 
 cd "$here"
-npm install --no-audit --no-fund
+npm ci --no-audit --no-fund
 PARITY_CANDIDATE_MAJOR="$(cat dist/candidate.major)" npx --no-install playwright test "$@"
