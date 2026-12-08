@@ -5,7 +5,7 @@ Checks that this branch's build of `@datasage/ngx-card` behaves like the 4.x lin
 ## How it works
 
 - `run.sh` packs two tarballs: the **reference**, from `origin/4.x`, and the **candidate**, from this checkout.
-- Each tarball is installed into its own copy of `app/`, an Angular 21 workspace, and built. The app is picked by the tarball's major: `app/v4` uses the 4.x directive API, `app/v5` the 5.x API.
+- Each tarball is installed into its own copy of `app/`, an Angular 21 workspace, and built. The app is picked by the API the tarball ships: `app/v5` if it has the 5.x `<ngx-card-preview>` component, otherwise `app/v4`, which uses the 4.x directive API.
 - Both apps render the same form with the same element ids. `app/variants.ts` holds the configurations they share.
 - `tests/parity.spec.mjs` drives both builds through every scenario in `tests/scenarios.mjs`. After each step it compares what `tests/observe.mjs` records:
   - input values and classes;

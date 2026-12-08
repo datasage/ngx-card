@@ -11,8 +11,10 @@
 #   PARITY_SKIP_BUILD=1       reuse parity/dist from the previous run
 #   PARITY_CHANNEL            browser channel, e.g. chrome (default: Playwright's Chromium)
 #
-# Each side's app is chosen from its tarball's major version: v4 for 4.x,
-# v5 for 5.x and later. See ROADMAP.md, "5.x plan".
+# Each side's app is chosen by the API its tarball ships: v5 when it has the
+# 5.x <ngx-card-preview> component, v4 (the directive API) otherwise. The
+# version alone can't tell: the 5.x toolchain lands before the 5.x API.
+# See ROADMAP.md, "5.x plan".
 
 set -euo pipefail
 
@@ -34,12 +36,19 @@ major_of() { # <tarball>
   tar -xOzf "$1" package/package.json | node -e 'process.stdout.write(JSON.parse(require("fs").readFileSync(0, "utf8")).version.split(".")[0])'
 }
 
+app_for() { # <tarball> <scratch dir> -> v4 | v5
+  rm -rf "$2" && mkdir -p "$2"
+  tar -xzf "$1" -C "$2"
+  if grep -rqs 'ngx-card-preview' "$2/package"; then echo v5; else echo v4; fi
+}
+
 build_app() { # <tarball> <side: reference|candidate>
   local tarball="$1" side="$2" major app dir
   major="$(major_of "$tarball")"
-  if [ "$major" -ge 5 ]; then app=v5; elif [ "$major" -eq 4 ]; then app=v4; else
+  if [ "$major" -lt 4 ]; then
     echo "parity: no harness app for ngx-card $major.x" >&2; exit 1
   fi
+  app="$(app_for "$tarball" "$work/inspect-$side")"
   echo "::group::Build $side harness app ($app) from $(basename "$tarball")"
   dir="$work/app-$side"
   rm -rf "$dir" && mkdir -p "$dir"
