@@ -1,63 +1,98 @@
 #!/usr/bin/env bash
-# Scaffolds a minimal Angular app at the given major version, installs
+# Scaffolds a minimal Angular app at the given version, installs
 # @datasage/ngx-card, replaces the default scaffold with a standalone-
-# component fixture that exercises CardModule, and runs a production
-# build.
+# component fixture that exercises the library, runs a production build,
+# then serves the build and runs a headless-Chrome smoke test against it.
 #
-# Usage: bash compat/test.sh <angular-major>
-# Example: bash compat/test.sh 17
+# Usage: bash compat/test.sh <angular-version>
+#   <angular-version>  A major ("22") tests the latest release of that major.
+#                      A major.minor ("14.0") pins @angular/* to that minor,
+#                      which is how a library floor minor is verified.
 #
-# Build success = the published library is install-and-build compatible
-# with that Angular major. Failure = floor needs to rise (cut new library
+# Environment:
+#   NGX_CARD_TARBALL   Path to an `npm pack` tarball of the library. When
+#                      unset, the published @datasage/ngx-card is installed
+#                      from GitHub Packages (needs an authenticated .npmrc).
+#   CHROME_PATH        Chrome/Chromium executable for the smoke test. When
+#                      unset, the installed Google Chrome channel is used.
+#
+# Build + smoke success = the library is install-build-and-run compatible
+# with that Angular version. Failure = floor needs to rise (cut new library
 # major) OR a workaround is needed before widening the peer dep range.
 
 set -euo pipefail
 
-ANGULAR_MAJOR="${1:?usage: $0 <angular-major>}"
+ANGULAR_VERSION="${1:?usage: $0 <angular-version>}"
+ANGULAR_MAJOR="${ANGULAR_VERSION%%.*}"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+LIB_SPEC="@datasage/ngx-card"
+if [ -n "${NGX_CARD_TARBALL:-}" ]; then
+  LIB_SPEC="$(cd "$(dirname "$NGX_CARD_TARBALL")" && pwd)/$(basename "$NGX_CARD_TARBALL")"
+fi
+
 TMPDIR="$(mktemp -d)"
 trap 'rm -rf "$TMPDIR"' EXIT
 
 cd "$TMPDIR"
 
-echo "::group::Scaffold Angular $ANGULAR_MAJOR app"
-npx --yes --package "@angular/cli@$ANGULAR_MAJOR" -- ng new compat-app \
+echo "::group::Scaffold Angular $ANGULAR_VERSION app"
+npx --yes --package "@angular/cli@$ANGULAR_VERSION" -- ng new compat-app \
   --defaults --skip-git --skip-install --routing=false --style=css
 echo "::endgroup::"
 
 cd compat-app
 
-echo "::group::Pin @types/node to TS-compatible version"
-# ng new resolves @types/node via a caret range that may pick a patch using
-# TS 5.2+ syntax (Symbol.dispose etc). Older Angular majors (14-16) ship TS
-# 4.7-5.0 and fail to PARSE those declarations even with skipLibCheck.
-# Pin via npm overrides to a pre-Symbol.dispose patch.
-node -e "
+echo "::group::Adjust scaffold package.json"
+# - Pinned minor ("14.0"): ng new writes caret ranges (^14.0.x), which npm
+#   would resolve to the latest minor of the major. Rewrite @angular/* and
+#   @angular-devkit/* to tilde ranges so the floor minor is what gets tested.
+# - Angular 14-16 ship TS 4.7-5.0, which cannot PARSE @types/node patches
+#   that use TS 5.2+ syntax (Symbol.dispose etc), even with skipLibCheck.
+#   Pin @types/node via overrides there. Newer majors don't need it, and on
+#   Angular 21 the override crashes npm's arborist ("reading 'edgesOut'").
+ANGULAR_VERSION="$ANGULAR_VERSION" ANGULAR_MAJOR="$ANGULAR_MAJOR" node -e "
 const fs = require('fs');
 const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
-pkg.overrides = Object.assign({}, pkg.overrides, { '@types/node': '18.16.0' });
+const pinned = process.env.ANGULAR_VERSION.includes('.');
+if (pinned) {
+  for (const section of ['dependencies', 'devDependencies']) {
+    for (const [name, range] of Object.entries(pkg[section] || {})) {
+      if (/^@angular(-devkit)?\//.test(name)) pkg[section][name] = range.replace(/^\^/, '~');
+    }
+  }
+}
+if (Number(process.env.ANGULAR_MAJOR) <= 16) {
+  pkg.overrides = Object.assign({}, pkg.overrides, { '@types/node': '18.16.0' });
+}
 fs.writeFileSync('package.json', JSON.stringify(pkg, null, 2));
+console.log(JSON.stringify({ dependencies: pkg.dependencies, overrides: pkg.overrides }, null, 2));
 "
 echo "::endgroup::"
 
 echo "::group::Install Angular deps"
 npm install
+node -p "'Resolved @angular/core ' + require('@angular/core/package.json').version"
 echo "::endgroup::"
 
-echo "::group::Install @datasage/ngx-card"
+echo "::group::Install @datasage/ngx-card ($LIB_SPEC)"
 # Two-layer compat signal:
 #   1. Does the library's peer dep range permit clean installation?
 #      (informational -- if narrow, widen projects/ngx-card/package.json
 #      peerDependencies once the build below is green.)
-#   2. Does the code itself compile and build in this Angular version?
+#   2. Does the code itself compile, build and run in this Angular version?
 # We use --legacy-peer-deps to bypass (1) so we can still test (2) when
 # the peer dep range is too narrow.
-if npm install @datasage/ngx-card --dry-run >/dev/null 2>&1; then
-  echo "::notice title=Peer dep OK::Library installs cleanly on Angular $ANGULAR_MAJOR; peer dep range already permits this version."
+if npm install "$LIB_SPEC" --dry-run >/dev/null 2>&1; then
+  echo "::notice title=Peer dep OK::Library installs cleanly on Angular $ANGULAR_VERSION; peer dep range already permits this version."
 else
-  echo "::warning title=Peer dep narrow::Clean install on Angular $ANGULAR_MAJOR is blocked by peer dep range. If the build below is green, widen projects/ngx-card/package.json peerDependencies and ship a patch release."
+  echo "::warning title=Peer dep narrow::Clean install on Angular $ANGULAR_VERSION is blocked by peer dep range. If the build below is green, widen projects/ngx-card/package.json peerDependencies and ship a patch release."
 fi
 
-npm install @datasage/ngx-card --legacy-peer-deps
+npm install "$LIB_SPEC" --legacy-peer-deps
+LIB_VERSION="$(node -p "require('@datasage/ngx-card/package.json').version")"
+LIB_MAJOR="${LIB_VERSION%%.*}"
+echo "Installed @datasage/ngx-card $LIB_VERSION"
 echo "::endgroup::"
 
 echo "::group::Move card.js's CSS require out of webpack's way"
@@ -101,13 +136,33 @@ if (patched !== src) {
 "
 echo "::endgroup::"
 
-echo "::group::Replace fixture with standalone CardModule consumer"
-# Standalone bootstrap works on Angular 14.1+ (which is every version we
-# test). Avoids needing @angular/platform-browser-dynamic (dropped from
-# ng new defaults in Angular 20+) and sidesteps the standalone-default
-# behaviour change in Angular 19+.
+echo "::group::Replace fixture with standalone consumer (library $LIB_MAJOR.x API)"
+# Standalone bootstrap works on Angular 14.0+ (every version we test).
+# Avoids @angular/platform-browser-dynamic (dropped from ng new defaults in
+# Angular 20+) and sidesteps the standalone-default change in Angular 19+.
+#
+# The fixture uses the newest consumer API the installed library major
+# offers, so each rung is tested the way its README tells consumers to
+# use it:
+#   1.x  -> CardModule, [card-width] property binding
+#   2.x+ -> standalone directives imported directly
+#   4.x+ -> static card-width="300" (numberAttribute transform; a string
+#           attribute only type-checks under strictTemplates from 4.x)
 rm -rf src/app
 mkdir -p src/app
+
+if [ "$LIB_MAJOR" -ge 2 ]; then
+  CARD_IMPORT="import { NgxCard, NgxCardCvcTemplate, NgxCardExpiryTemplate, NgxCardNameTemplate, NgxCardNumberTemplate } from '@datasage/ngx-card';"
+  CARD_IMPORTS="[NgxCard, NgxCardNumberTemplate, NgxCardNameTemplate, NgxCardExpiryTemplate, NgxCardCvcTemplate]"
+else
+  CARD_IMPORT="import { CardModule } from '@datasage/ngx-card';"
+  CARD_IMPORTS="[CardModule]"
+fi
+if [ "$LIB_MAJOR" -ge 4 ]; then
+  WIDTH_BINDING='card-width="300"'
+else
+  WIDTH_BINDING='[card-width]="300"'
+fi
 
 cat > src/main.ts <<'EOF'
 import { bootstrapApplication } from '@angular/platform-browser';
@@ -116,30 +171,80 @@ import { AppComponent } from './app/app.component';
 bootstrapApplication(AppComponent).catch((err) => console.error(err));
 EOF
 
-cat > src/app/app.component.ts <<'EOF'
-import { Component } from '@angular/core';
-import { CardModule } from '@datasage/ngx-card';
+cat > src/app/app.component.ts <<EOF
+import { AfterViewInit, Component, ViewChild, ViewContainerRef } from '@angular/core';
+$CARD_IMPORT
+
+const CARD_IMPORTS = $CARD_IMPORTS;
+
+// Rendered and destroyed before card.js finishes loading. Its container
+// lives outside this component, so a card created after destroy would
+// still be visible to the smoke test.
+@Component({
+  selector: 'app-race',
+  standalone: true,
+  imports: CARD_IMPORTS,
+  template: \`
+    <form ngxCard container="#race-target">
+      <input ngxCardNumber />
+      <input ngxCardName />
+      <input ngxCardExpiry />
+      <input ngxCardCvc />
+    </form>
+  \`,
+})
+export class RaceComponent {}
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CardModule],
-  template: `
+  imports: CARD_IMPORTS,
+  template: \`
     <div class="card-wrapper"></div>
-    <form ngxCard container=".card-wrapper">
-      <input name="number" ngxCardNumber />
-      <input name="name" ngxCardName />
-      <input name="expiry" ngxCardExpiry />
-      <input name="cvc" ngxCardCvc />
+    <form
+      ngxCard
+      container=".card-wrapper"
+      $WIDTH_BINDING
+      [messages]="{ validDate: 'good thru' }"
+      [placeholders]="{ name: 'Your Name' }"
+    >
+      <input id="number" ngxCardNumber />
+      <input id="first" name="first" ngxCardName />
+      <input id="last" ngxCardName />
+      <input id="expiry" ngxCardExpiry />
+      <input id="cvc" ngxCardCvc />
     </form>
-  `,
+    <div id="race-target"></div>
+    <ng-container #race></ng-container>
+  \`,
 })
-export class AppComponent {}
+export class AppComponent implements AfterViewInit {
+  @ViewChild('race', { read: ViewContainerRef }) race!: ViewContainerRef;
+
+  ngAfterViewInit(): void {
+    const ref = this.race.createComponent(RaceComponent);
+    ref.changeDetectorRef.detectChanges();
+    ref.destroy();
+  }
+}
 EOF
+cat src/app/app.component.ts
 echo "::endgroup::"
 
 echo "::group::Production build"
 npx --no-install ng build --configuration production
 echo "::endgroup::"
 
-echo "::notice title=Compat OK::Angular $ANGULAR_MAJOR built successfully against @datasage/ngx-card"
+echo "::group::Runtime smoke test (headless Chrome)"
+DIST_INDEX="$(find "$PWD/dist" -name index.html | head -1)"
+SMOKE_DIR="$TMPDIR/smoke"
+mkdir -p "$SMOKE_DIR"
+cp "$SCRIPT_DIR/smoke.cjs" "$SMOKE_DIR/"
+# playwright-core 1.61 is the last release supporting Node 18 (Angular
+# 14-16 cells). Browser binaries are not downloaded; the smoke test drives
+# the installed Chrome.
+npm install --prefix "$SMOKE_DIR" --no-save --no-audit --no-fund playwright-core@1.61
+LIB_MAJOR="$LIB_MAJOR" node "$SMOKE_DIR/smoke.cjs" "$(dirname "$DIST_INDEX")"
+echo "::endgroup::"
+
+echo "::notice title=Compat OK::Angular $ANGULAR_VERSION built and ran @datasage/ngx-card $LIB_VERSION"
