@@ -16,6 +16,13 @@ name: Cut Release
 # This workflow runs against the ref it is dispatched from, so cutting
 # a 1.0.5 from `1.x` and a 2.1.0 from `master` is the same dispatch.
 #
+# Floor-raising majors can skip numbers (2.x -> Angular 14, 4.x -> Angular
+# 16), which `npm version major` cannot express. Set the `version` input
+# to the exact version (e.g. 4.0.0) for those; it overrides `type`.
+#
+# Node comes from the branch's .nvmrc, so each maintenance branch builds
+# with the toolchain its Angular floor needs.
+#
 # Publishing target: GitHub Packages npm registry. The auto-provided
 # GITHUB_TOKEN handles auth -- no extra secrets required.
 
@@ -31,6 +38,11 @@ on:
           - patch
           - minor
           - major
+      version:
+        description: 'Exact version (e.g. 4.0.0). Overrides type when set.'
+        required: false
+        default: ''
+        type: string
 
 jobs:
   release:
@@ -45,7 +57,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 18.x
+          node-version-file: .nvmrc
           registry-url: 'https://npm.pkg.github.com'
           scope: '@datasage'
           cache: 'npm'
@@ -59,15 +71,19 @@ jobs:
 
       - name: Bump library version
         id: bump
+        env:
+          BUMP: ${{ inputs.version || inputs.type }}
         run: |
           cd projects/ngx-card
-          NEW_VERSION=$(npm version ${{ inputs.type }} --no-git-tag-version)
+          NEW_VERSION=$(npm version "$BUMP" --no-git-tag-version)
           NEW_VERSION="${NEW_VERSION#v}"
           echo "version=$NEW_VERSION" >> "$GITHUB_OUTPUT"
           echo "Bumped to $NEW_VERSION"
 
       - name: Regenerate CHANGELOG
-        run: npx --yes conventional-changelog-cli -p angular -i CHANGELOG.md -s
+        # -k points at the library manifest; without it the release header
+        # takes the private workspace package.json's version (0.0.0).
+        run: npx --yes conventional-changelog-cli -p angular -k projects/ngx-card/package.json -i CHANGELOG.md -s
 
       - name: Build library
         run: npm run build
