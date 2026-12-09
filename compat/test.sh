@@ -95,6 +95,7 @@ LIB_MAJOR="${LIB_VERSION%%.*}"
 echo "Installed @datasage/ngx-card $LIB_VERSION"
 echo "::endgroup::"
 
+if [ "$LIB_MAJOR" -lt 5 ]; then
 echo "::group::Move card.js's CSS require out of webpack's way"
 # card@2.5.x's lib/card.js has `require('./card.css');` at module top
 # level for runtime style injection. Webpack's browser builder (Angular
@@ -135,6 +136,8 @@ if (patched !== src) {
 }
 "
 echo "::endgroup::"
+fi
+# 5.x has no card.js: the preview component ships its own styles.
 
 echo "::group::Replace fixture with standalone consumer (library $LIB_MAJOR.x API)"
 # Standalone bootstrap works on Angular 14.0+ (every version we test).
@@ -148,8 +151,74 @@ echo "::group::Replace fixture with standalone consumer (library $LIB_MAJOR.x AP
 #   2.x+ -> standalone directives imported directly
 #   3.x+ -> static card-width="300" (numberAttribute transform; a string
 #           attribute only type-checks under strictTemplates from 3.x)
+#   5.x+ -> ngxCardForm, field directives and <ngx-card-preview>, used
+#           with reactive forms (@angular/forms ships with ng new)
 rm -rf src/app
 mkdir -p src/app
+
+cat > src/main.ts <<'EOF'
+import { bootstrapApplication } from '@angular/platform-browser';
+import { AppComponent } from './app/app.component';
+
+bootstrapApplication(AppComponent).catch((err) => console.error(err));
+EOF
+
+if [ "$LIB_MAJOR" -ge 5 ]; then
+cat > src/app/app.component.ts <<'EOF'
+import { JsonPipe } from '@angular/common';
+import { Component, signal } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import {
+  NgxCardCvc,
+  NgxCardExpiry,
+  NgxCardForm,
+  NgxCardName,
+  NgxCardNumber,
+  NgxCardPreview,
+  NgxCardType,
+} from '@datasage/ngx-card';
+
+@Component({
+  selector: 'app-root',
+  standalone: true,
+  imports: [JsonPipe, ReactiveFormsModule, NgxCardForm, NgxCardNumber, NgxCardName, NgxCardExpiry, NgxCardCvc, NgxCardPreview],
+  template: `
+    <div class="card-wrapper">
+      <ngx-card-preview
+        [for]="card"
+        card-width="300"
+        [messages]="{ validDate: 'good thru' }"
+        [placeholders]="{ name: 'Your Name' }"
+      />
+    </div>
+    <form ngxCardForm #card="ngxCardForm" [formGroup]="form" (cardTypeChange)="cardType.set($event)">
+      <input id="number" ngxCardNumber formControlName="number" />
+      <input id="first" ngxCardName formControlName="first" />
+      <input id="last" ngxCardName formControlName="last" />
+      <input id="expiry" ngxCardExpiry formControlName="expiry" />
+      <input id="cvc" ngxCardCvc formControlName="cvc" />
+    </form>
+    <output id="card-type">{{ cardType() }}</output>
+    <output id="model">{{ form.value | json }}</output>
+    <button id="fill" type="button" (click)="fill()">Fill</button>
+  `,
+})
+export class AppComponent {
+  protected readonly form = new FormGroup({
+    number: new FormControl(''),
+    first: new FormControl(''),
+    last: new FormControl(''),
+    expiry: new FormControl(''),
+    cvc: new FormControl(''),
+  });
+  protected readonly cardType = signal<NgxCardType | null>(null);
+
+  protected fill(): void {
+    this.form.patchValue({ number: '5555555555554444' });
+  }
+}
+EOF
+else
 
 if [ "$LIB_MAJOR" -ge 2 ]; then
   CARD_IMPORT="import { NgxCard, NgxCardCvcTemplate, NgxCardExpiryTemplate, NgxCardNameTemplate, NgxCardNumberTemplate } from '@datasage/ngx-card';"
@@ -163,13 +232,6 @@ if [ "$LIB_MAJOR" -ge 3 ]; then
 else
   WIDTH_BINDING='[card-width]="300"'
 fi
-
-cat > src/main.ts <<'EOF'
-import { bootstrapApplication } from '@angular/platform-browser';
-import { AppComponent } from './app/app.component';
-
-bootstrapApplication(AppComponent).catch((err) => console.error(err));
-EOF
 
 cat > src/app/app.component.ts <<EOF
 import { AfterViewInit, Component, ViewChild, ViewContainerRef } from '@angular/core';
@@ -228,6 +290,7 @@ export class AppComponent implements AfterViewInit {
   }
 }
 EOF
+fi
 cat src/app/app.component.ts
 echo "::endgroup::"
 

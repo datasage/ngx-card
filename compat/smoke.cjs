@@ -3,11 +3,19 @@
 // Usage: node smoke.cjs <dir-containing-index.html>
 //
 // Serves the production build, drives it in headless Chrome and checks the
-// behaviour consumers rely on: card.js renders into the container, field
-// directives assign names, messages/placeholders merge with the defaults,
-// card-width scales the card, multiple name inputs merge, typing updates
-// the preview, and a directive destroyed before card.js loads never
-// creates a card. Any console error or uncaught exception fails the run.
+// behaviour consumers rely on, for the library major in LIB_MAJOR:
+//
+// - 4.x and older: card.js renders into the container, field directives
+//   assign names, messages/placeholders merge with the defaults,
+//   card-width scales the card, multiple name inputs merge, typing updates
+//   the preview, and a directive destroyed before card.js loads never
+//   creates a card.
+// - 5.x: the preview renders, messages/placeholders merge, card-width
+//   scales the card, typing is formatted and updates the preview and the
+//   reactive form model, cardTypeChange emits, and a value set through the
+//   form is formatted in the input and shown.
+//
+// Any console error or uncaught exception fails the run.
 
 const http = require('http');
 const fs = require('fs');
@@ -58,55 +66,15 @@ function check(name, ok, detail) {
   try {
     await page.goto(url);
     await page.waitForSelector('.card-wrapper .jp-card', { timeout: 15000 });
-    check('card.js renders into the container', true);
 
     const zone = await page.evaluate(() => typeof window.Zone !== 'undefined');
     console.log(`INFO  change detection: ${zone ? 'zone.js' : 'zoneless'}`);
 
-    const name = (sel) => page.getAttribute(sel, 'name');
-    const text = async (sel) => (await page.textContent(sel)).trim();
-
-    check('number input gets a generated name', /^card_number_\d+$/.test(await name('#number')), await name('#number'));
-    check('explicit name is preserved', (await name('#first')) === 'first', await name('#first'));
-    check('second name input gets a generated name', /^card_name_\d+$/.test(await name('#last')), await name('#last'));
-    check('expiry input gets a generated name', /^card_expiry_\d+$/.test(await name('#expiry')), await name('#expiry'));
-    check('cvc input gets a generated name', /^card_cvc_\d+$/.test(await name('#cvc')), await name('#cvc'));
-
-    const nameDisplay = await text('.card-wrapper .jp-card-name');
-    check('custom placeholder is rendered', nameDisplay === 'Your Name', nameDisplay);
-    const numberDisplay = await text('.card-wrapper .jp-card-number');
-    check('default placeholder survives a partial override', numberDisplay === '•••• •••• •••• ••••', numberDisplay);
-
-    const after = await page.getAttribute('.card-wrapper .jp-card-expiry', 'data-after');
-    check('custom message is rendered', after === 'good thru', after);
-    const before = await page.getAttribute('.card-wrapper .jp-card-expiry', 'data-before');
-    check('default message survives a partial override', before === 'month/year', before);
-
-    const transform = await page.$eval('.card-wrapper .jp-card-container', (el) => el.style.transform);
-    check('card-width scales the card (300/350)', /^scale\(0\.857/.test(transform), transform);
-
-    await page.locator('#number').pressSequentially('4242424242424242');
-    await page.locator('#first').pressSequentially('Jane');
-    await page.locator('#last').pressSequentially('Doe');
-    await page.locator('#expiry').pressSequentially('1230');
-    await page.locator('#cvc').pressSequentially('123');
-
-    const typedNumber = await text('.card-wrapper .jp-card-number');
-    check('typing updates the number preview', typedNumber === '4242 4242 4242 4242', typedNumber);
-    const cardClass = await page.getAttribute('.card-wrapper .jp-card', 'class');
-    check('card type is identified', /jp-card-visa/.test(cardClass), cardClass);
-    const typedName = await text('.card-wrapper .jp-card-name');
-    check('multiple name inputs merge into one display', typedName === 'Jane Doe', typedName);
-    const typedExpiry = await text('.card-wrapper .jp-card-expiry');
-    check('typing updates the expiry preview', /^12\s*\/\s*30$/.test(typedExpiry), typedExpiry);
-    const typedCvc = await text('.card-wrapper .jp-card-front .jp-card-cvc');
-    check('typing updates the cvc preview', typedCvc === '123', typedCvc);
-
-    // The main card has rendered, so card.js has loaded and every pending
-    // import() has resolved. Give stragglers a moment anyway.
-    await page.waitForTimeout(500);
-    const raceChildren = await page.$eval('#race-target', (el) => el.childElementCount);
-    check('directive destroyed before card.js loads creates no card', raceChildren === 0, `${raceChildren} element(s) rendered`);
+    if (Number(process.env.LIB_MAJOR) >= 5) {
+      await smoke5(page);
+    } else {
+      await smoke4(page);
+    }
   } catch (err) {
     check('smoke test ran to completion', false, err.message);
   }
@@ -121,3 +89,121 @@ function check(name, ok, detail) {
   }
   console.log('\nAll smoke checks passed');
 })();
+
+async function smoke4(page) {
+  check('card.js renders into the container', true);
+
+  const name = (sel) => page.getAttribute(sel, 'name');
+  const text = async (sel) => (await page.textContent(sel)).trim();
+
+  check('number input gets a generated name', /^card_number_\d+$/.test(await name('#number')), await name('#number'));
+  check('explicit name is preserved', (await name('#first')) === 'first', await name('#first'));
+  check('second name input gets a generated name', /^card_name_\d+$/.test(await name('#last')), await name('#last'));
+  check('expiry input gets a generated name', /^card_expiry_\d+$/.test(await name('#expiry')), await name('#expiry'));
+  check('cvc input gets a generated name', /^card_cvc_\d+$/.test(await name('#cvc')), await name('#cvc'));
+
+  const nameDisplay = await text('.card-wrapper .jp-card-name');
+  check('custom placeholder is rendered', nameDisplay === 'Your Name', nameDisplay);
+  const numberDisplay = await text('.card-wrapper .jp-card-number');
+  check('default placeholder survives a partial override', numberDisplay === '•••• •••• •••• ••••', numberDisplay);
+
+  const after = await page.getAttribute('.card-wrapper .jp-card-expiry', 'data-after');
+  check('custom message is rendered', after === 'good thru', after);
+  const before = await page.getAttribute('.card-wrapper .jp-card-expiry', 'data-before');
+  check('default message survives a partial override', before === 'month/year', before);
+
+  const transform = await page.$eval('.card-wrapper .jp-card-container', (el) => el.style.transform);
+  check('card-width scales the card (300/350)', /^scale\(0\.857/.test(transform), transform);
+
+  await page.locator('#number').pressSequentially('4242424242424242');
+  await page.locator('#first').pressSequentially('Jane');
+  await page.locator('#last').pressSequentially('Doe');
+  await page.locator('#expiry').pressSequentially('1230');
+  await page.locator('#cvc').pressSequentially('123');
+
+  const typedNumber = await text('.card-wrapper .jp-card-number');
+  check('typing updates the number preview', typedNumber === '4242 4242 4242 4242', typedNumber);
+  const cardClass = await page.getAttribute('.card-wrapper .jp-card', 'class');
+  check('card type is identified', /jp-card-visa/.test(cardClass), cardClass);
+  const typedName = await text('.card-wrapper .jp-card-name');
+  check('multiple name inputs merge into one display', typedName === 'Jane Doe', typedName);
+  const typedExpiry = await text('.card-wrapper .jp-card-expiry');
+  check('typing updates the expiry preview', /^12\s*\/\s*30$/.test(typedExpiry), typedExpiry);
+  const typedCvc = await text('.card-wrapper .jp-card-front .jp-card-cvc');
+  check('typing updates the cvc preview', typedCvc === '123', typedCvc);
+
+  // The main card has rendered, so card.js has loaded and every pending
+  // import() has resolved. Give stragglers a moment anyway.
+  await page.waitForTimeout(500);
+  const raceChildren = await page.$eval('#race-target', (el) => el.childElementCount);
+  check('directive destroyed before card.js loads creates no card', raceChildren === 0, `${raceChildren} element(s) rendered`);
+}
+
+// 5.x renders through Angular: without zone.js, change detection runs on the
+// next animation frame after an event, so the page settles before each read.
+// Same wait as the parity suite: anything scheduled before it has run.
+function settle(page) {
+  return page.evaluate(
+    () => new Promise((resolve) => setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(resolve)), 30)),
+  );
+}
+
+async function smoke5(page) {
+  check('the preview renders', (await page.locator('.card-wrapper ngx-card-preview .jp-card').count()) === 1, 'no .jp-card');
+
+  const text = async (sel) => (await page.textContent(sel)).trim();
+  const value = (sel) => page.inputValue(sel);
+  const preview = (part) => text(`.card-wrapper .jp-card-front .jp-card-${part}`);
+
+  const nameDisplay = await preview('name');
+  check('custom placeholder is rendered', nameDisplay === 'Your Name', nameDisplay);
+  const numberDisplay = await preview('number');
+  check('default placeholder survives a partial override', numberDisplay === '•••• •••• •••• ••••', numberDisplay);
+
+  const after = await page.getAttribute('.card-wrapper .jp-card-expiry', 'data-after');
+  check('custom message is rendered', after === 'good thru', after);
+  const before = await page.getAttribute('.card-wrapper .jp-card-expiry', 'data-before');
+  check('default message survives a partial override', before === 'month/year', before);
+
+  const transform = await page.$eval('.card-wrapper .jp-card-container', (el) => el.style.transform);
+  check('card-width scales the card (300/350)', /^scale\(0\.857/.test(transform), transform);
+
+  await page.locator('#number').pressSequentially('4242424242424242');
+  await page.locator('#first').pressSequentially('Jane');
+  await page.locator('#last').pressSequentially('Doe');
+  await page.locator('#expiry').pressSequentially('1230');
+  await page.locator('#cvc').pressSequentially('123');
+  await settle(page);
+
+  const typedNumber = await value('#number');
+  check('typing formats the number input', typedNumber === '4242 4242 4242 4242', typedNumber);
+  const shownNumber = await preview('number');
+  check('typing updates the number preview', shownNumber === '4242 4242 4242 4242', shownNumber);
+  const cardClass = await page.getAttribute('.card-wrapper .jp-card', 'class');
+  check('card type is identified', /jp-card-visa/.test(cardClass), cardClass);
+  const emitted = await text('#card-type');
+  check('cardTypeChange emits the type', emitted === 'visa', emitted);
+  const typedName = await preview('name');
+  check('multiple name inputs merge into one display', typedName === 'Jane Doe', typedName);
+  const typedExpiry = await value('#expiry');
+  check('typing formats the expiry input', typedExpiry === '12 / 30', typedExpiry);
+  const shownExpiry = await preview('expiry');
+  check('typing updates the expiry preview', shownExpiry === '12/30', shownExpiry);
+  const shownCvc = await preview('cvc');
+  check('typing updates the cvc preview', shownCvc === '123', shownCvc);
+  const numberClass = await page.getAttribute('#number', 'class');
+  check('a valid number is marked valid', /\bjp-card-valid\b/.test(numberClass), numberClass);
+
+  const model = JSON.parse(await text('#model'));
+  check('the form model holds the formatted number', model.number === '4242 4242 4242 4242', model.number);
+  check('the form model holds the formatted expiry', model.expiry === '12 / 30', model.expiry);
+
+  await page.click('#fill');
+  await settle(page);
+  const filled = await value('#number');
+  check('a value set through the form is formatted in the input', filled === '5555 5555 5555 4444', filled);
+  const shownFilled = await preview('number');
+  check('a value set through the form is shown', shownFilled === '5555 5555 5555 4444', shownFilled);
+  const filledType = await text('#card-type');
+  check('a value set through the form updates the card type', filledType === 'mastercard', filledType);
+}
