@@ -31,4 +31,4 @@ When 5.x differs on purpose, add an entry to `tests/allowlist.mjs` with a reason
 
 ## Checking the harness itself
 
-A green run only counts if the harness can fail. When changing `observe.mjs`, the scenarios or the tolerance, break a copy of the candidate build on purpose and confirm the suite goes red. For example: change payment's amex grouping regex in the built chunk, or remove card.css's `border-radius:10px`. Then rerun with `PARITY_SKIP_BUILD=1`. The first version was checked this way against five such mutations.
+A green run only counts if the harness can fail. When changing `observe.mjs`, the scenarios or the tolerance, break a copy of the candidate build on purpose and confirm the suite goes red. For example: change payment's amex grouping regex in the built chunk, or remove card.css's `border-radius:10px`. Then rerun with `PARITY_SKIP_BUILD=1`. The first version was checked this way against five such mutations. For a 5.x candidate, change the library source instead (a formatter in `projects/ngx-card/src/lib/engine/`, a rule in `card-preview.css`) and rerun without `PARITY_SKIP_BUILD`, so the candidate is rebuilt.

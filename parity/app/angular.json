@@ -36,6 +36,31 @@
           }
         }
       }
+    },
+    "v5": {
+      "projectType": "application",
+      "root": "",
+      "sourceRoot": "v5",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "v5/main.ts",
+            "index": "v5/index.html",
+            "tsConfig": "tsconfig.v5.json",
+            "styles": [
+              "styles.css"
+            ],
+            "outputPath": {
+              "base": "dist/v5",
+              "browser": ""
+            },
+            "optimization": true,
+            "outputHashing": "none",
+            "sourceMap": false
+          }
+        }
+      }
     }
   }
 }
