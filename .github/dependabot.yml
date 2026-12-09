@@ -22,8 +22,8 @@
 #
 # Dependabot runs npm on the Node major named in master's .nvmrc. Its npm
 # (12.x as of 2026-12) needs Node ^22.22.2 || ^24.15 || >=26, so .nvmrc
-# must not go below 22 even though the Angular 17 toolchain would accept
-# 18. Release and publish builds use the same .nvmrc.
+# must not go below 22 even though the Angular 21 toolchain would accept
+# 20.19. Release and publish builds use the same .nvmrc.
 
 version: 2
 updates:
@@ -41,10 +41,8 @@ updates:
       angular-toolchain:
         patterns:
           - '@angular/*'
-          - '@angular-devkit/*'
-          - '@angular-eslint/*'
+          - 'angular-eslint'
           - 'ng-packagr'
-          - 'zone.js'
           - 'typescript'
         update-types: [minor, patch]
       workspace-tooling:
@@ -54,25 +52,22 @@ updates:
       # The floor's Angular major is the toolchain.
       - dependency-name: '@angular/*'
         update-types: ['version-update:semver-major']
-      - dependency-name: '@angular-devkit/*'
-        update-types: ['version-update:semver-major']
-      - dependency-name: '@angular-eslint/*'
+      - dependency-name: 'angular-eslint'
         update-types: ['version-update:semver-major']
       - dependency-name: 'ng-packagr'
         update-types: ['version-update:semver-major']
-      # @angular/compiler-cli caps TypeScript by minor (17.3: < 5.5).
+      # @angular/compiler-cli caps TypeScript by minor (21.x: >=5.9 <6.0).
       - dependency-name: 'typescript'
-        update-types: ['version-update:semver-major', 'version-update:semver-minor']
-      # 0.x: each minor pairs with an Angular major.
-      - dependency-name: 'zone.js'
         update-types: ['version-update:semver-major', 'version-update:semver-minor']
       # Outside @angular/core's rxjs peer range.
       - dependency-name: 'rxjs'
         update-types: ['version-update:semver-major']
       # Pinned to what the floor's angular-eslint supports.
-      - dependency-name: '@typescript-eslint/*'
+      - dependency-name: 'typescript-eslint'
         update-types: ['version-update:semver-major']
       - dependency-name: 'eslint'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@eslint/js'
         update-types: ['version-update:semver-major']
       # Types for the oldest Node the workspace CI builds on.
       - dependency-name: '@types/node'
