@@ -68,7 +68,7 @@ Verified against each version's published `@angular/core` type declarations (202
 | `2.x` | 14.0 | Standalone directives, `inject()` | `2.x` | Released [2.0.0](https://github.com/datasage/ngx-card/releases/tag/v2.0.0) |
 | `3.x` | 16.1 | `DestroyRef`, input transforms | `3.x` | Released [3.0.0](https://github.com/datasage/ngx-card/releases/tag/v3.0.0) |
 | `4.x` | 17.2 | Signal inputs, signal queries | `4.x` | Released [4.0.0](https://github.com/datasage/ngx-card/releases/tag/v4.0.0) |
-| `5.x` | 21.0 | Native card engine with a component-first API; Angular 21 toolchain | `master` | In progress — see [5.x plan](#5x-plan) |
+| `5.x` | 21.0 | Native card engine with a component-first API; Angular 21 toolchain | `master` | Released [5.0.0](https://github.com/datasage/ngx-card/releases/tag/v5.0.0) |
 
 No rung for Angular 15 or 18–22: nothing there that the library needs. Standalone became stable in 15 but works from 14.0 (floor rule). Signal APIs reaching stable in 19 does not justify cutting off 17.2–18, and zoneless needs no API. 5.x's floor of 21 comes from the support bound, not from an API.
 
@@ -76,7 +76,7 @@ No rung for Angular 15 or 18–22: nothing there that the library needs. Standal
 
 ## 5.x plan
 
-*Planned 2026-12-08.*
+*Planned 2026-12-08. Released as 5.0.0 on 2026-12-09; every step below shipped.*
 
 **Why now.**
 - **Trigger 2:** Angular 20 left LTS around 2026-11-28. Angular 21 (LTS until about 2027-05-19) is the oldest supported major.
@@ -165,14 +165,14 @@ No rung for Angular 15 or 18–22: nothing there that the library needs. Standal
 | Trigger | Library bump |
 | ------- | ------------ |
 | **TypeScript major required by adopted Angular** (e.g., TS 5.0+ for Angular 16) | Folds in with the Angular bump that requires it. |
-| **Replace card.js with a native Angular implementation** | Major bump regardless of Angular floor. Scheduled for 5.x (see [5.x plan](#5x-plan)). |
+| **Replace card.js with a native Angular implementation** | Major bump regardless of Angular floor. Shipped in 5.0.0 (see [5.x plan](#5x-plan)). |
 | **Drop `CardModule` export** after a standalone migration deprecation window | Major bump on its own (removing a public export is semver-major). |
 | **Drop legacy `[card]` / `[card-number]` selector aliases** | Major bump on its own. |
 | **ng-packagr APF version change producing incompatible output** | Usually transparent; rarely forces a major. |
 
 ## Future direction
 
-Of the two card.js paths considered earlier, **native re-implementation** is now scheduled as 5.x (see [5.x plan](#5x-plan)). **Repackaging card.js** (rebuilding its CoffeeScript source as typed ESM) is dropped: the native engine removes the same friction and also the unmaintained-upstream risk.
+Of the two card.js paths considered earlier, **native re-implementation** shipped in 5.0.0 (see [5.x plan](#5x-plan)). **Repackaging card.js** (rebuilding its CoffeeScript source as typed ESM) is dropped: the native engine removes the same friction and also the unmaintained-upstream risk.
 
 ## Cutting a rung
 
