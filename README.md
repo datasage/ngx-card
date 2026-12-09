@@ -125,9 +125,9 @@ On the `<form>`, or any element around the fields. Export it with `#card="ngxCar
 | ---------------- | ------ | ---------------------------------------- | ----- |
 | `formatting`     | input  | `boolean`, default `true`                | Format and restrict input as it is entered. `formatting="false"` works |
 | `cardTypeChange` | output | `NgxCardType`                            | Emits when the detected type changes |
-| `cardType`       | signal | `NgxCardType \| null`                    | `null` until the number is first entered or leaves focus, then `'unknown'` while it matches no network |
+| `cardType`       | signal | `NgxCardType \| null`                    | `null` until the number field first gets a value or loses focus, then `'unknown'` while the number matches no network |
 | `number`, `name`, `expiry`, `cvc` | signal | `string`                | The fields' values. Split names are joined with a space, and the expiry has no spaces (`12/30`) |
-| `validity`       | signal | `{ number, name, expiry, cvc: boolean }` | Number: a known network, its length and Luhn. Expiry: a date that has not passed. CVC: the type's length |
+| `validity`       | signal | `{ number, name, expiry, cvc: boolean }` | Number: a known network, its length and Luhn. Expiry: a date that has not passed. CVC: the type's length, or 3–4 digits while the type is unknown |
 | `valid`          | signal | `boolean`                                | Every field is valid |
 | `focusedField`   | signal | `'number' \| 'name' \| 'expiry' \| 'cvc' \| null` | |
 
