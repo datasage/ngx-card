@@ -32,3 +32,6 @@ jobs:
 
       - name: Release dist-tag logic
         run: node .github/scripts/dist-tag.test.mjs
+
+      - name: Release changelog tidy
+        run: node .github/scripts/tidy-changelog.test.mjs

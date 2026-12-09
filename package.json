@@ -5,7 +5,7 @@
   "description": "Workspace for the ngx-card library (Angular wrapper for card.js)",
   "scripts": {
     "ng": "ng",
-    "build": "ng build ngx-card --configuration production && node -e \"require('fs').copyFileSync('LICENSE', 'dist/ngx-card/LICENSE')\"",
+    "build": "ng build ngx-card --configuration production && node -e \"for (const f of ['LICENSE', 'README.md']) require('fs').copyFileSync(f, 'dist/ngx-card/' + f)\"",
     "lint": "ng lint",
     "test": "vitest run",
     "changelog": "conventional-changelog -p angular -i CHANGELOG.md -s"

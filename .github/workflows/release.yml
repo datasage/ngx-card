@@ -88,6 +88,11 @@ jobs:
         # takes the private workspace package.json's version (0.0.0).
         run: npx --yes conventional-changelog-cli -p angular -k projects/ngx-card/package.json -i CHANGELOG.md -s
 
+      - name: Tidy the new CHANGELOG section
+        # The angular preset reads commit trailers (Co-Authored-By) into
+        # BREAKING CHANGE notes. Changes the newest section only.
+        run: node .github/scripts/tidy-changelog.mjs CHANGELOG.md
+
       - name: Build library
         run: npm run build
 
