@@ -1,12 +1,13 @@
 {
   "name": "@datasage/ngx-card",
   "version": "5.0.0-0",
-  "description": "Angular wrapper for card.js (animated credit-card preview). Fork of ihym/ngx-card, modernized for Angular 21+.",
+  "description": "Animated credit-card preview and card input formatting for Angular: a native port of card.js. Fork of ihym/ngx-card.",
   "keywords": [
     "angular",
     "card",
     "credit-card",
-    "card.js"
+    "card.js",
+    "payment"
   ],
   "author": "Dan Johansson <djohansson@trackhospitality.com>",
   "contributors": [
@@ -30,11 +31,9 @@
     "registry": "https://npm.pkg.github.com"
   },
   "peerDependencies": {
-    "@angular/core": ">=21.0.0 <23.0.0",
-    "rxjs": "^6.5.3 || ^7.4.0"
+    "@angular/core": ">=21.0.0 <23.0.0"
   },
   "dependencies": {
-    "card": "^2.5.4",
     "tslib": "^2.3.0"
   }
 }

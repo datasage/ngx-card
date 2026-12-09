@@ -89,7 +89,7 @@ No rung for Angular 15 or 18–22: nothing there that the library needs. Standal
   - Workspace on the latest Angular 21.2.x, TypeScript 5.9 and ng-packagr 21.
   - Lint on ESLint 10 flat config (ESLint 9 is out of support), with angular-eslint 21 and typescript-eslint 8.
   - CI on Node 22 and 24; Node 18 and 20 are end-of-life.
-  - **Zoneless** (*decided 2026-12-08*): the workspace drops `zone.js`, and nothing in the library may depend on zone.js or `NgZone`. The parity apps and the Angular 21+ compat scaffolds run zoneless. Apps that still use zone.js keep working, because nothing in the library depends on how change detection is triggered.
+  - **Zoneless** (*decided 2026-12-08*): the workspace drops `zone.js`, and nothing in the library may depend on zone.js or `NgZone`. The parity apps and the Angular 21+ compat scaffolds run zoneless. Apps that still load zone.js are not a tested configuration: no compat cell runs it.
   - Compat cells `21.0` (pinned floor), `21` and `22`.
 - **Dependencies:** drop `card` and the `rxjs` peer. `tslib` is the only runtime dependency.
 - **Native engine:** a TypeScript port of what card.js and its `payment` dependency do:
@@ -127,6 +127,14 @@ No rung for Angular 15 or 18–22: nothing there that the library needs. Standal
 - **`<ngx-card-preview>`:** renders the `ngxCardForm` passed in `[for]`, or else the one it is nested in, so it can sit anywhere in the template.
 - **Forms:** works with reactive forms, template-driven forms or none, because the directives act on the native input. Signal forms are experimental in Angular 21 and are not targeted.
 - **Split fields:** name and expiry can each span two inputs (first and last name; month and year), as card.js allows.
+- **Card type:** `ngxCardForm` exposes it as a signal and emits `cardTypeChange`. The document-level `card-type-changed` event that 4.x consumers listened for still fires.
+- **Values written by code or forms** (`patchValue`, `[value]`) are formatted in the input without an event, so the form control keeps the value it was given until the user edits it.
+- **Accessibility** (*decided 2026-12-09*):
+  - The preview is `aria-hidden`. It repeats what the inputs hold, wrapped in logo names and card.js's fine print, so screen readers use the inputs, which the app labels.
+  - The field directives add the `cc-*` autocomplete tokens (WCAG 1.3.5), with split name and expiry getting their own. An `autocomplete` set on the input, `off` included, is kept.
+  - Number, expiry and CVC get `inputmode="numeric"`.
+  - The flip and fade transitions are off under `prefers-reduced-motion`.
+  - The compat smoke test checks these and runs axe (WCAG 2.2 A/AA) on a labelled fixture.
 
 **Parity harness (Playwright).** The rewrite must behave largely like 4.x, and a differential harness shows it before 5.0.0 ships:
 
@@ -138,7 +146,7 @@ No rung for Angular 15 or 18–22: nothing there that the library needs. Standal
   - the focus highlight (`jp-card-focused`) and the flip (`jp-card-flipped`) per field;
   - validity classes on the inputs;
   - a screenshot of the preview in each state, compared across the two apps within a small pixel tolerance.
-- **Allowlist:** intended differences go in one allowlist, each with a reason (for example, 5.x removes the preview on destroy).
+- **Allowlist:** intended differences go in one allowlist ([`parity/tests/allowlist.mjs`](./parity/tests/allowlist.mjs)), each with a reason. For 5.x they are places where 4.x was inconsistent: a pasted or autofilled number showed no card type, a typed Diners Club number grouped differently from a pasted one, and a pasted expiry was not formatted.
 - **Self-check first:** 4.x against 4.x must pass, and a deliberately altered formatter must fail.
 - **CI:** runs on PRs to `master` (`parity.yml`).
 
@@ -150,7 +158,7 @@ No rung for Angular 15 or 18–22: nothing there that the library needs. Standal
 4. The parity harness with the 4.x app.
 5. Toolchain to Angular 21 without zone.js, version `5.0.0-0`, and compat cells `21.0`, `21` and `22`.
 6. The native engine, component-first API and ported `card.css`, plus the 5.x harness app, with parity green.
-7. A README migration guide from 4.x, then dispatch **Cut Release** with `major`.
+7. A README migration guide from 4.x, including how to label the inputs, then dispatch **Cut Release** with `major`.
 
 ## Non-Angular triggers
 
