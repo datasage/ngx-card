@@ -1,6 +1,6 @@
 {
   "name": "@datasage/ngx-card",
-  "version": "5.0.0-0",
+  "version": "5.0.0",
   "description": "Animated credit-card preview and card input formatting for Angular: a native port of card.js. Fork of ihym/ngx-card.",
   "keywords": [
     "angular",

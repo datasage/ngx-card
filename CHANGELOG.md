@@ -1,3 +1,28 @@
+# [5.0.0](https://github.com/datasage/ngx-card/compare/v4.0.0...v5.0.0) (2026-12-09)
+
+
+### Bug Fixes
+
+* **lib:** address review findings on the native engine ([a657941](https://github.com/datasage/ngx-card/commit/a657941eed9db3ed25d5d3f721a2c4d8b0b94b14))
+
+
+### Features
+
+* **lib:** make the preview and card fields accessible by default ([284c981](https://github.com/datasage/ngx-card/commit/284c98142352d4f16e74f140ee49928a5b8372ad))
+* **lib:** raise the peer floor to Angular 21 ([6566c7d](https://github.com/datasage/ngx-card/commit/6566c7d6fb289d2cfb7b52e3747322d940bc9085))
+* **lib:** replace card.js with a native engine and component-first API ([010b5d4](https://github.com/datasage/ngx-card/commit/010b5d446d6f0135743d3a7ea680acf4a3730609))
+
+
+### BREAKING CHANGES
+
+* **lib:** the 4.x directive API is removed: NgxCard ([ngxCard]
+with a container), the *Template field directives, CardModule, and the
+legacy [card] / [card-number] selectors. Use ngxCardForm, the field
+directives and <ngx-card-preview>.
+* **lib:** requires Angular 21 or newer.
+
+
+
 # [4.0.0](https://github.com/datasage/ngx-card/compare/v3.0.0...v4.0.0) (2026-12-08)
 
 
