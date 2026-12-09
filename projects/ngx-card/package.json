@@ -1,7 +1,7 @@
 {
   "name": "@datasage/ngx-card",
-  "version": "4.0.0",
-  "description": "Angular wrapper for card.js (animated credit-card preview). Fork of ihym/ngx-card, modernized for Angular 17.2+.",
+  "version": "5.0.0-0",
+  "description": "Angular wrapper for card.js (animated credit-card preview). Fork of ihym/ngx-card, modernized for Angular 21+.",
   "keywords": [
     "angular",
     "card",
@@ -30,7 +30,7 @@
     "registry": "https://npm.pkg.github.com"
   },
   "peerDependencies": {
-    "@angular/core": ">=17.2.0 <23.0.0",
+    "@angular/core": ">=21.0.0 <23.0.0",
     "rxjs": "^6.5.3 || ^7.4.0"
   },
   "dependencies": {

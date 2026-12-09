@@ -23,12 +23,11 @@ name: Compat Matrix
 #
 # Each matrix cell pairs an Angular version with a Node version that
 # satisfies that Angular CLI's engines.node range:
-#   - Angular 14-16 -> Node 18
-#   - Angular 17-19 -> Node 20
-#   - Angular 20, 22 -> Node 22
-#   - Angular 21    -> Node 24. npm 10 (Node 22's npm) crashes installing a
-#                      stock Angular 21 scaffold ("Cannot read properties of
-#                      null (reading 'edgesOut')"); npm 11 installs it.
+#   - Angular 21 -> Node 24. npm 10 (Node 22's npm) crashes installing a
+#                   stock Angular 21 scaffold ("Cannot read properties of
+#                   null (reading 'edgesOut')"); npm 11 installs it. The
+#                   workspace's own lockfile installs fine on npm 10.
+#   - Angular 22 -> Node 22
 #
 # Runs on pull requests, weekly on a schedule, and on manual dispatch. Add
 # a row to the matrix below when a new Angular major is released.
@@ -73,17 +72,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # Library floor (4.x): Angular 17.2, pinned minor.
-          - angular: '17.2'
-            node: '20'
-          - angular: '17'
-            node: '20'
-          - angular: '18'
-            node: '20'
-          - angular: '19'
-            node: '20'
-          - angular: '20'
-            node: '22'
+          # Library floor (5.x): Angular 21.0, pinned minor.
+          - angular: '21.0'
+            node: '24'
           - angular: '21'
             node: '24'
           - angular: '22'

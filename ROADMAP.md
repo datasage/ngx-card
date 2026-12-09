@@ -55,7 +55,7 @@ Verified against each version's published `@angular/core` type declarations (202
 | **`HostAttributeToken`** (`inject()` replacement for `@Attribute`) | 17.3 | 17.3 | not adopted | Would raise the 4.x floor from 17.2 for no consumer benefit. Read the static `name` attribute another way. |
 | **Required inputs** | 16.0 | 16.0 | n/a | None — no required inputs. |
 | **Typed forms, `NgOptimizedImage`, control flow, `@defer`** | 14–17 | — | n/a | None — attribute directives with no templates or forms API. |
-| **Zoneless** | 18 (exp.) | 20 | **no rung** | None needed. card.js manipulates the DOM itself and the directive never relies on zone-triggered change detection. Angular 21+ scaffolds are zoneless and the compat smoke test passes there on 1.x already. |
+| **Zoneless** | 18 (exp.) | 20 | **no rung** | None needed. card.js manipulates the DOM itself and the directive never relies on zone-triggered change detection. Angular 21+ scaffolds are zoneless and the compat smoke test passes there on 1.x already. 5.x drops zone.js from the workspace and is built and tested zoneless (see [5.x plan](#5x-plan)). |
 | **`afterRenderEffect`, `linkedSignal`, `resource`** | 19–20 | 20 | n/a | None — the directive initialises once. |
 | **Native preview component** (a standalone component with its own template: signal inputs, `computed()`, `@if` / `@for`, `output()`) | 17.0–19.0 | 19.0 | **5.x** | **High.** Replaces card.js: no CommonJS dependency, real types, real teardown. Its feature floor alone would be 19.0; the support bound sets 21.0. |
 | **Angular 22** | — | — | n/a | No deprecations touching APIs this library uses (checked `Directive`, `Input`, `HostBinding`, `ContentChildren`, `QueryList`, `Attribute`, `NgModule`, `ElementRef` in 22.3.2). Peer-range widening only. |
@@ -68,7 +68,7 @@ Verified against each version's published `@angular/core` type declarations (202
 | `2.x` | 14.0 | Standalone directives, `inject()` | `2.x` | Released [2.0.0](https://github.com/datasage/ngx-card/releases/tag/v2.0.0) |
 | `3.x` | 16.1 | `DestroyRef`, input transforms | `3.x` | Released [3.0.0](https://github.com/datasage/ngx-card/releases/tag/v3.0.0) |
 | `4.x` | 17.2 | Signal inputs, signal queries | `4.x` | Released [4.0.0](https://github.com/datasage/ngx-card/releases/tag/v4.0.0) |
-| `5.x` | 21.0 | Native card engine with a component-first API; Angular 21 toolchain | `master` | Planned — see [5.x plan](#5x-plan) |
+| `5.x` | 21.0 | Native card engine with a component-first API; Angular 21 toolchain | `master` | In progress — see [5.x plan](#5x-plan) |
 
 No rung for Angular 15 or 18–22: nothing there that the library needs. Standalone became stable in 15 but works from 14.0 (floor rule). Signal APIs reaching stable in 19 does not justify cutting off 17.2–18, and zoneless needs no API. 5.x's floor of 21 comes from the support bound, not from an API.
 
@@ -87,8 +87,9 @@ No rung for Angular 15 or 18–22: nothing there that the library needs. Standal
 - **Floor and toolchain:**
   - Peer range `>=21.0.0 <23.0.0`.
   - Workspace on the latest Angular 21.2.x, TypeScript 5.9 and ng-packagr 21.
-  - Lint on ESLint 9 flat config, with angular-eslint 21 and typescript-eslint 8.
+  - Lint on ESLint 10 flat config (ESLint 9 is out of support), with angular-eslint 21 and typescript-eslint 8.
   - CI on Node 22 and 24; Node 18 and 20 are end-of-life.
+  - **Zoneless** (*decided 2026-12-08*): the workspace drops `zone.js`, and nothing in the library may depend on zone.js or `NgZone`. The parity apps and the Angular 21+ compat scaffolds run zoneless. Apps that still use zone.js keep working, because nothing in the library depends on how change detection is triggered.
   - Compat cells `21.0` (pinned floor), `21` and `22`.
 - **Dependencies:** drop `card` and the `rxjs` peer. `tslib` is the only runtime dependency.
 - **Native engine:** a TypeScript port of what card.js and its `payment` dependency do:
@@ -147,7 +148,7 @@ No rung for Angular 15 or 18–22: nothing there that the library needs. Standal
 2. **Release dist-tags:** publish `latest` only from `master`. `*.x` branches publish to `v<major>-lts` and prereleases to `next`. Applied on every live branch; needed before any 4.x back-port or 5.x prerelease.
 3. Cut `4.x` from `master` and add its Dependabot entry.
 4. The parity harness with the 4.x app.
-5. Toolchain to Angular 21, version `5.0.0-0`, and compat cells `21.0`, `21` and `22`.
+5. Toolchain to Angular 21 without zone.js, version `5.0.0-0`, and compat cells `21.0`, `21` and `22`.
 6. The native engine, component-first API and ported `card.css`, plus the 5.x harness app, with parity green.
 7. A README migration guide from 4.x, then dispatch **Cut Release** with `major`.
 
