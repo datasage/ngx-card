@@ -34,13 +34,19 @@ This package is published to **GitHub Packages**, not npmjs.com. Add the registr
 @datasage:registry=https://npm.pkg.github.com
 ```
 
+GitHub Packages needs a token to install, even a public package; without one npm gets `401 Unauthorized`. Create a personal access token (classic) with the `read:packages` scope, and add it to your user `~/.npmrc` rather than the project's, so it isn't committed:
+
+```ini
+//npm.pkg.github.com/:_authToken=<your token>
+```
+
+For CI, see GitHub's guide to [authenticating to the npm registry](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-npm-registry#authenticating-to-github-packages).
+
 Then install:
 
 ```bash
 npm install --save @datasage/ngx-card
 ```
-
-GitHub Packages allows anonymous reads of public packages, so no `npm login` is required for installation.
 
 The only runtime dependency is `tslib`. The card's styles ship inside the preview component, so there is nothing to add to `angular.json`.
 
