@@ -72,6 +72,10 @@ updates:
       # Types for the oldest Node the workspace CI builds on.
       - dependency-name: '@types/node'
         update-types: ['version-update:semver-major']
+      # Within @angular/build's optional vitest peer (21.x: ^4.0.8); npm
+      # refuses an install outside it.
+      - dependency-name: 'vitest'
+        update-types: ['version-update:semver-major']
 
   # The published library's runtime dependencies. Peer ranges are set by
   # the compat matrix, not by Dependabot. `widen` keeps consumers' existing
@@ -82,7 +86,6 @@ updates:
       interval: monthly
     versioning-strategy: widen
     allow:
-      - dependency-name: card
       - dependency-name: tslib
     commit-message:
       prefix: fix

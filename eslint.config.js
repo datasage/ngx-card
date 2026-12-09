@@ -12,7 +12,6 @@ module.exports = defineConfig([
     rules: {
       '@angular-eslint/directive-selector': 'off',
       '@angular-eslint/component-selector': 'off',
-      '@angular-eslint/directive-class-suffix': ['error', { suffixes: ['Directive', 'Template', 'Card'] }],
       '@angular-eslint/no-input-rename': ['error', { allowedNames: ['card-width'] }],
       '@typescript-eslint/triple-slash-reference': [
         'error',

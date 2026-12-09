@@ -1,15 +1,13 @@
-export {
-  NgxCard,
+export { NgxCardForm } from './lib/card-form';
+export type { NgxCardFieldRef, NgxCardValidity } from './lib/card-form';
+export { NgxCardCvc, NgxCardExpiry, NgxCardName, NgxCardNumber } from './lib/card-fields';
+export { NgxCardPreview } from './lib/card-preview';
+export type {
+  NgxCardFieldKind,
+  NgxCardMasks,
   NgxCardMessages,
   NgxCardMessagesInput,
   NgxCardPlaceholders,
   NgxCardPlaceholdersInput,
-} from './lib/card.directive';
-export {
-  NgxCardCvcTemplate,
-  NgxCardExpiryTemplate,
-  NgxCardFieldTemplate,
-  NgxCardNameTemplate,
-  NgxCardNumberTemplate,
-} from './lib/field-templates.directive';
-export { CardModule } from './lib/card.module';
+  NgxCardType,
+} from './lib/types';
