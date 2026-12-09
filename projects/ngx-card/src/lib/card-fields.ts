@@ -25,7 +25,9 @@ const digitCount = (value: string): number => value.replace(/\D/g, '').length;
  *   event) and formats them in the input; the control keeps the value it
  *   was given until the user edits it;
  * - reports its value and focus to the enclosing `ngxCardForm` and carries
- *   `jp-card-valid` / `jp-card-invalid` like 4.x.
+ *   `jp-card-valid` / `jp-card-invalid` like 4.x;
+ * - gives the input its `cc-*` autocomplete token (WCAG 1.3.5, Identify
+ *   Input Purpose) unless it has an autocomplete attribute of its own.
  */
 @Directive({
   host: {
@@ -69,12 +71,21 @@ export abstract class NgxCardField implements NgxCardFieldRef {
       }
     });
     // A static value attribute is already in place; read it once the form's
-    // inputs (formatting) are set.
-    afterNextRender(() => this.syncFromElement());
+    // inputs (formatting) are set. By then every field of the first render
+    // has registered, so split fields know their part.
+    afterNextRender(() => {
+      this.syncFromElement();
+      if (!this.element.hasAttribute('autocomplete')) {
+        this.element.setAttribute('autocomplete', this.autocompleteToken());
+      }
+    });
   }
 
   /** Formats inserted text. Fields that do not format return it unchanged. */
   protected abstract format(value: string): string;
+
+  /** The autocomplete token browsers and password managers fill this field by. */
+  protected abstract autocompleteToken(): string;
 
   /** Whether deletions are re-formatted too (not where it would re-add a separator). */
   protected formatsDeletions(): boolean {
@@ -249,8 +260,10 @@ export abstract class NgxCardField implements NgxCardFieldRef {
   }
 }
 
+// inputmode is a static host attribute, so one set on the input itself wins.
+
 /** The card number: digits only, grouped per network, cut to the network's length. */
-@Directive({ selector: '[ngxCardNumber]' })
+@Directive({ selector: '[ngxCardNumber]', host: { inputmode: 'numeric' } })
 export class NgxCardNumber extends NgxCardField {
   get kind(): NgxCardFieldKind {
     return 'number';
@@ -258,6 +271,10 @@ export class NgxCardNumber extends NgxCardField {
 
   protected format(value: string): string {
     return formatCardNumber(value);
+  }
+
+  protected autocompleteToken(): string {
+    return 'cc-number';
   }
 
   protected override backspace(value: string, caret: number) {
@@ -275,10 +292,15 @@ export class NgxCardName extends NgxCardField {
   protected format(value: string): string {
     return value;
   }
+
+  protected autocompleteToken(): string {
+    const part = this.form.splitPart(this);
+    return part === null ? 'cc-name' : part === 0 ? 'cc-given-name' : 'cc-family-name';
+  }
 }
 
 /** The expiry as "MM / YY". Two of them are month and year, in document order. */
-@Directive({ selector: '[ngxCardExpiry]' })
+@Directive({ selector: '[ngxCardExpiry]', host: { inputmode: 'numeric' } })
 export class NgxCardExpiry extends NgxCardField {
   get kind(): NgxCardFieldKind {
     return 'expiry';
@@ -292,6 +314,17 @@ export class NgxCardExpiry extends NgxCardField {
         return formatExpiryYear(value);
       default:
         return formatExpiry(value);
+    }
+  }
+
+  protected autocompleteToken(): string {
+    switch (this.form.expiryRole(this)) {
+      case 'month':
+        return 'cc-exp-month';
+      case 'year':
+        return 'cc-exp-year';
+      default:
+        return 'cc-exp';
     }
   }
 
@@ -309,7 +342,7 @@ export class NgxCardExpiry extends NgxCardField {
 }
 
 /** The security code: up to four digits. */
-@Directive({ selector: '[ngxCardCvc]' })
+@Directive({ selector: '[ngxCardCvc]', host: { inputmode: 'numeric' } })
 export class NgxCardCvc extends NgxCardField {
   get kind(): NgxCardFieldKind {
     return 'cvc';
@@ -317,5 +350,9 @@ export class NgxCardCvc extends NgxCardField {
 
   protected format(value: string): string {
     return formatCvc(value);
+  }
+
+  protected autocompleteToken(): string {
+    return 'cc-csc';
   }
 }

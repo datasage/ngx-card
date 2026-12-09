@@ -152,7 +152,8 @@ echo "::group::Replace fixture with standalone consumer (library $LIB_MAJOR.x AP
 #   3.x+ -> static card-width="300" (numberAttribute transform; a string
 #           attribute only type-checks under strictTemplates from 3.x)
 #   5.x+ -> ngxCardForm, field directives and <ngx-card-preview>, used
-#           with reactive forms (@angular/forms ships with ng new)
+#           with reactive forms (@angular/forms ships with ng new), in a
+#           form built to pass axe: labelled inputs, 24px targets
 rm -rf src/app
 mkdir -p src/app
 
@@ -182,6 +183,7 @@ import {
   selector: 'app-root',
   standalone: true,
   imports: [JsonPipe, ReactiveFormsModule, NgxCardForm, NgxCardNumber, NgxCardName, NgxCardExpiry, NgxCardCvc, NgxCardPreview],
+  styles: ['label, input { display: block; } input, button { min-height: 24px; margin-bottom: 8px; }'],
   template: `
     <div class="card-wrapper">
       <ngx-card-preview
@@ -193,12 +195,17 @@ import {
     </div>
     <form ngxCardForm #card="ngxCardForm" [formGroup]="form" (cardTypeChange)="cardType.set($event)">
       @if (showNumber()) {
+        <label for="number">Card number</label>
         <input id="number" ngxCardNumber formControlName="number" />
       }
+      <label for="first">First name</label>
       <input id="first" ngxCardName formControlName="first" />
+      <label for="last">Last name</label>
       <input id="last" ngxCardName formControlName="last" />
+      <label for="expiry">Expiry (MM / YY)</label>
       <input id="expiry" ngxCardExpiry formControlName="expiry" />
-      <input id="cvc" ngxCardCvc formControlName="cvc" />
+      <label for="cvc">Security code</label>
+      <input id="cvc" ngxCardCvc formControlName="cvc" autocomplete="off" />
     </form>
     <output id="card-type">{{ cardType() }}</output>
     <output id="model">{{ form.value | json }}</output>
@@ -309,8 +316,8 @@ mkdir -p "$SMOKE_DIR"
 cp "$SCRIPT_DIR/smoke.cjs" "$SMOKE_DIR/"
 # playwright-core 1.61 is the last release supporting Node 18 (Angular
 # 14-16 cells). Browser binaries are not downloaded; the smoke test drives
-# the installed Chrome.
-npm install --prefix "$SMOKE_DIR" --no-save --no-audit --no-fund playwright-core@1.61
+# the installed Chrome. axe-core runs the 5.x accessibility check.
+npm install --prefix "$SMOKE_DIR" --no-save --no-audit --no-fund playwright-core@1.61 axe-core@4
 LIB_MAJOR="$LIB_MAJOR" node "$SMOKE_DIR/smoke.cjs" "$(dirname "$DIST_INDEX")"
 echo "::endgroup::"
 

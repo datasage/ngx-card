@@ -23,8 +23,8 @@
  *
  * Unchanged except: the @charset line is dropped (the styles ship inside
  * the component), the small-screen .card-wrapper rule also matches the
- * container inside <ngx-card-preview>, and the last rule, for the
- * component's host, is added.
+ * container inside <ngx-card-preview>, and the rules at the end, for the
+ * component's host and for reduced motion, are added.
  */
 .jp-card.jp-card-safari.jp-card-identified .jp-card-front:before, .jp-card.jp-card-safari.jp-card-identified .jp-card-back:before {
   background-image: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0) 1px, rgba(255, 255, 255, 0.03) 2px, rgba(255, 255, 255, 0.04) 3px, rgba(255, 255, 255, 0.05) 4px), repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.05) 1px, rgba(255, 255, 255, 0) 2px, rgba(255, 255, 255, 0.04) 3px, rgba(255, 255, 255, 0.03) 4px), repeating-linear-gradient(90deg, rgba(255, 255, 255, 0) 1px, rgba(255, 255, 255, 0.03) 2px, rgba(255, 255, 255, 0.04) 3px, rgba(255, 255, 255, 0.05) 4px), repeating-linear-gradient(210deg, rgba(255, 255, 255, 0) 1px, rgba(255, 255, 255, 0.03) 2px, rgba(255, 255, 255, 0.04) 3px, rgba(255, 255, 255, 0.05) 4px), -webkit-linear-gradient(-245deg, rgba(255, 255, 255, 0) 50%, rgba(255, 255, 255, 0.2) 70%, rgba(255, 255, 255, 0) 90%);
@@ -876,4 +876,13 @@
 
 ngx-card-preview {
   display: block;
+}
+
+/* No flip or fade animations for users who ask for reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  ngx-card-preview *,
+  ngx-card-preview *::before,
+  ngx-card-preview *::after {
+    transition: none !important;
+  }
 }

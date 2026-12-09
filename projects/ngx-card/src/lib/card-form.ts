@@ -109,15 +109,24 @@ export class NgxCardForm {
   }
 
   /**
+   * @internal Of exactly two fields of a kind (first and last name, month
+   * and year), which one this is in document order; null otherwise.
+   */
+  splitPart(field: NgxCardFieldRef): 0 | 1 | null {
+    const same = this.ordered(field.kind);
+    if (same.length !== 2) {
+      return null;
+    }
+    return same[0] === field ? 0 : 1;
+  }
+
+  /**
    * @internal Two expiry inputs are month and year, in document order;
    * otherwise each is a whole "MM / YY" expiry.
    */
   expiryRole(field: NgxCardFieldRef): 'single' | 'month' | 'year' {
-    const expiries = this.ordered('expiry');
-    if (expiries.length !== 2) {
-      return 'single';
-    }
-    return expiries[0] === field ? 'month' : 'year';
+    const part = this.splitPart(field);
+    return part === null ? 'single' : part === 0 ? 'month' : 'year';
   }
 
   /**

@@ -21,6 +21,10 @@ const NO_VALIDITY: NgxCardValidity = { number: false, name: false, expiry: false
  * The animated card. Shows the `ngxCardForm` passed in `[for]`, or the one
  * it is nested in. Markup, class names and styles are card.js's, so
  * existing `jp-card-*` style overrides still apply.
+ *
+ * It is hidden from assistive technology: it repeats what the inputs hold,
+ * with logo names and card.js's fine print around it, so screen readers
+ * use the inputs (which the app labels) instead.
  */
 @Component({
   selector: 'ngx-card-preview',
@@ -28,6 +32,7 @@ const NO_VALIDITY: NgxCardValidity = { number: false, name: false, expiry: false
   styleUrl: './card-preview.css',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { 'aria-hidden': 'true' },
 })
 export class NgxCardPreview {
   /** The form to show. Defaults to the `ngxCardForm` this preview is inside. */

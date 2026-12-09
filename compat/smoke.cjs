@@ -13,8 +13,11 @@
 // - 5.x: the preview renders, messages/placeholders merge, card-width
 //   scales the card, typing is formatted and updates the preview and the
 //   reactive form model, cardTypeChange emits, a value set through the
-//   form is formatted in the input and shown, and removing the number
-//   field clears the number and the card type.
+//   form is formatted in the input and shown, removing the number field
+//   clears the number and the card type, and the accessibility defaults
+//   hold: the preview is hidden from assistive technology, inputs get
+//   autocomplete tokens and a numeric keyboard, reduced motion stops the
+//   flip animation, and axe finds no WCAG 2.2 A/AA violations.
 //
 // Any console error or uncaught exception fails the run.
 
@@ -207,6 +210,37 @@ async function smoke5(page) {
   check('a value set through the form is shown', shownFilled === '5555 5555 5555 4444', shownFilled);
   const filledType = await text('#card-type');
   check('a value set through the form updates the card type', filledType === 'mastercard', filledType);
+
+  const hidden = await page.getAttribute('.card-wrapper ngx-card-preview', 'aria-hidden');
+  check('the preview is hidden from assistive technology', hidden === 'true', hidden);
+  const attrs = await page.$$eval('input', (els) =>
+    Object.fromEntries(els.map((e) => [e.id, [e.getAttribute('autocomplete'), e.getAttribute('inputmode')]])),
+  );
+  const tokens = { number: 'cc-number', first: 'cc-given-name', last: 'cc-family-name', expiry: 'cc-exp', cvc: 'off' };
+  check(
+    "inputs get autocomplete tokens, and the app's own value is kept",
+    Object.entries(tokens).every(([id, token]) => attrs[id]?.[0] === token),
+    JSON.stringify(attrs),
+  );
+  check(
+    'number, expiry and cvc ask for a numeric keyboard',
+    ['number', 'expiry', 'cvc'].every((id) => attrs[id]?.[1] === 'numeric') && attrs.first?.[1] === null,
+    JSON.stringify(attrs),
+  );
+  await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
+  const axe = await page.evaluate(() =>
+    window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } }),
+  );
+  check(
+    'axe finds no WCAG 2.2 A/AA violations',
+    axe.violations.length === 0,
+    axe.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`).join('; '),
+  );
+  const duration = () => page.$eval('.card-wrapper .jp-card', (el) => getComputedStyle(el).transitionDuration);
+  const animated = await duration();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const reduced = await duration();
+  check('the flip animates, except under reduced motion', animated !== '0s' && reduced === '0s', `${animated} -> ${reduced}`);
 
   await page.click('#remove-number');
   await settle(page);
