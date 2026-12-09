@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { from } from 'rxjs';
-import './card.types';
+import type { CardJsModule } from './card.types';
 import {
   NgxCardCvcTemplate,
   NgxCardExpiryTemplate,
@@ -96,7 +96,10 @@ export class NgxCard implements AfterViewInit {
     ensureCardJsGlobal();
     // If the directive is destroyed before card.js has loaded, the
     // subscription is already gone and no card is created.
-    from(import('card')).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ default: Card }) => {
+    from(
+      // @ts-expect-error card.js ships no types; ./card.types describes the part used here.
+      import('card') as Promise<CardJsModule>,
+    ).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ default: Card }) => {
       const card = new Card({
         form: this.element.nativeElement,
         container: this.container(),
