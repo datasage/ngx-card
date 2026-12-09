@@ -21,22 +21,21 @@ export function formatCardNumber(value: string): string {
 }
 
 /**
- * "MM / Y…" from up to six digits. A first digit of 2-9, or a 1 followed by
- * a slash, is a month and is padded; a lone 0 or 1 waits for the next digit.
+ * "MM / Y…" from up to six digits. A first digit of 2-9 is a month and is
+ * padded; a lone 0 or 1 waits for the next digit. A one-digit month closed
+ * by a slash ("1/", "1/30") is padded too, and what follows is the year.
  */
 export function formatExpiry(value: string): string {
+  const shortMonth = /^\D*([1-9])\s*\/(.*)$/.exec(value);
+  if (shortMonth) {
+    return `0${shortMonth[1]} / ${digitsOf(shortMonth[2]).slice(0, 4)}`;
+  }
   const digits = digitsOf(value).slice(0, 6);
   if (digits.length === 0) {
     return '';
   }
   if (digits.length === 1) {
-    if (digits === '0') {
-      return digits;
-    }
-    if (digits === '1' && !/\d\s*\//.test(value)) {
-      return digits;
-    }
-    return `0${digits} / `;
+    return digits === '0' || digits === '1' ? digits : `0${digits} / `;
   }
   return `${digits.slice(0, 2)} / ${digits.slice(2)}`;
 }
@@ -59,10 +58,15 @@ export function formatCvc(value: string): string {
 /**
  * Where the caret goes in a formatted value: after the same number of
  * digits as preceded it in the raw value, or at the end once every digit
- * is behind it (so a trailing " / " does not trap it).
+ * is behind it (so a trailing " / " does not trap it). Digits the format
+ * added (a padded month's 0) come before the digit typed, so before the caret.
  */
 export function caretAfterFormat(raw: string, rawCaret: number, formatted: string): number {
-  const digitsBefore = digitsOf(raw.slice(0, rawCaret)).length;
+  let digitsBefore = digitsOf(raw.slice(0, rawCaret)).length;
+  const added = digitsOf(formatted).length - digitsOf(raw).length;
+  if (added > 0 && digitsBefore > 0) {
+    digitsBefore += added;
+  }
   if (digitsBefore >= digitsOf(formatted).length) {
     return formatted.length;
   }

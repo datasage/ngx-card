@@ -48,6 +48,9 @@ describe('formatExpiry', () => {
     ['12/30', '12 / 30'],
     ['12 / 2030', '12 / 2030'],
     ['1220301', '12 / 2030'],
+    // A one-digit month closed by a slash, as pasted or written by code.
+    ['1/30', '01 / 30'],
+    ['3 / 2030', '03 / 2030'],
   ])('formats %j as %j', (input, output) => {
     expect(formatExpiry(input)).toBe(output);
   });
@@ -83,6 +86,10 @@ describe('caretAfterFormat', () => {
 
   it('goes to the end once every digit is before it, past a trailing separator', () => {
     expect(caretAfterFormat('12', 2, '12 / ')).toBe(5);
+    // A padded month: the added 0 is before the caret too.
+    expect(caretAfterFormat('2', 1, '02 / ')).toBe(5);
+    expect(caretAfterFormat('3', 1, '03')).toBe(2);
+    expect(caretAfterFormat('1/30', 4, '01 / 30')).toBe(7);
     expect(caretAfterFormat('42424', 5, '4242 4')).toBe(6);
   });
 

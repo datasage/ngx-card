@@ -1,4 +1,16 @@
-import { booleanAttribute, computed, Directive, DOCUMENT, inject, input, output, Signal, signal, untracked } from '@angular/core';
+import {
+  booleanAttribute,
+  computed,
+  DestroyRef,
+  Directive,
+  DOCUMENT,
+  inject,
+  input,
+  output,
+  Signal,
+  signal,
+  untracked,
+} from '@angular/core';
 import { cardTypeOf, NgxCardType } from './engine/card-types';
 import { expiryText, joinValues } from './engine/display';
 import { isValidCardNumber, isValidCvc, isValidExpiry, parseExpiry } from './engine/validate';
@@ -40,6 +52,11 @@ export class NgxCardForm {
   private readonly document = inject(DOCUMENT);
   private readonly fields = signal<readonly NgxCardFieldRef[]>([]);
   private readonly detectedType = signal<NgxCardType | null>(null);
+  private destroyed = false;
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => (this.destroyed = true));
+  }
 
   /**
    * The card type. Null until the number is first entered or loses focus,
@@ -80,6 +97,15 @@ export class NgxCardForm {
   /** @internal */
   unregister(field: NgxCardFieldRef): void {
     this.fields.update((fields) => fields.filter((f) => f !== field));
+    // A removed number field takes its digits with it. Re-detect once the
+    // removal is done, unless the whole form went with it.
+    if (field.kind === 'number') {
+      queueMicrotask(() => {
+        if (!this.destroyed && untracked(this.detectedType) !== null) {
+          this.detectCardType();
+        }
+      });
+    }
   }
 
   /**

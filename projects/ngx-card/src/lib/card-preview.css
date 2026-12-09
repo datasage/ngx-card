@@ -22,7 +22,9 @@
  * THE SOFTWARE.
  *
  * Unchanged except: the @charset line is dropped (the styles ship inside
- * the component) and the last rule, for the component's host, is added.
+ * the component), the small-screen .card-wrapper rule also matches the
+ * container inside <ngx-card-preview>, and the last rule, for the
+ * component's host, is added.
  */
 .jp-card.jp-card-safari.jp-card-identified .jp-card-front:before, .jp-card.jp-card-safari.jp-card-identified .jp-card-back:before {
   background-image: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0) 1px, rgba(255, 255, 255, 0.03) 2px, rgba(255, 255, 255, 0.04) 3px, rgba(255, 255, 255, 0.05) 4px), repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.05) 1px, rgba(255, 255, 255, 0) 2px, rgba(255, 255, 255, 0.04) 3px, rgba(255, 255, 255, 0.03) 4px), repeating-linear-gradient(90deg, rgba(255, 255, 255, 0) 1px, rgba(255, 255, 255, 0.03) 2px, rgba(255, 255, 255, 0.04) 3px, rgba(255, 255, 255, 0.05) 4px), repeating-linear-gradient(210deg, rgba(255, 255, 255, 0) 1px, rgba(255, 255, 255, 0.03) 2px, rgba(255, 255, 255, 0.04) 3px, rgba(255, 255, 255, 0.05) 4px), -webkit-linear-gradient(-245deg, rgba(255, 255, 255, 0) 50%, rgba(255, 255, 255, 0.2) 70%, rgba(255, 255, 255, 0) 90%);
@@ -867,7 +869,8 @@
     width: 100%;
     margin: 20px auto;
     overflow-x: hidden; }
-    .card-wrapper > .jp-card-container {
+    .card-wrapper > .jp-card-container,
+    .card-wrapper > ngx-card-preview > .jp-card-container {
       transform: scale(0.625);
       transform-origin: left center; } }
 

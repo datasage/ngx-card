@@ -78,6 +78,7 @@ add('number: autofill an amex number', 'default', [{ autofill: ['number', NETWOR
 for (const [label, text] of [
   ['single digit 1', '1'],
   ['single digit 2 is padded', '2'],
+  ['padded month, then the year', '230'],
   ['full date', '1230'],
   ['slash after one digit', '1/'],
   ['typed with slash', '12/30'],

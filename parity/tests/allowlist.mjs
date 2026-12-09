@@ -30,7 +30,7 @@ export const ALLOWLIST = [
   },
   {
     since: 5,
-    scenario: /dinersclub/,
+    scenario: /^(network dinersclub|number: dinersclub groups 4-6-4)$/,
     path: /^(fields\.number\.value|displays\.number\.text|screenshot)$/,
     reason:
       'A typed Diners Club number groups 4-6-4, as a pasted one did in 4.x. 4.x grouped typed digits 4-4-4-2 (its typing path only special-cased amex).',

@@ -12,8 +12,9 @@
 //   creates a card.
 // - 5.x: the preview renders, messages/placeholders merge, card-width
 //   scales the card, typing is formatted and updates the preview and the
-//   reactive form model, cardTypeChange emits, and a value set through the
-//   form is formatted in the input and shown.
+//   reactive form model, cardTypeChange emits, a value set through the
+//   form is formatted in the input and shown, and removing the number
+//   field clears the number and the card type.
 //
 // Any console error or uncaught exception fails the run.
 
@@ -206,4 +207,11 @@ async function smoke5(page) {
   check('a value set through the form is shown', shownFilled === '5555 5555 5555 4444', shownFilled);
   const filledType = await text('#card-type');
   check('a value set through the form updates the card type', filledType === 'mastercard', filledType);
+
+  await page.click('#remove-number');
+  await settle(page);
+  const removed = await preview('number');
+  check('removing the number field clears the number preview', removed === '•••• •••• •••• ••••', removed);
+  const removedClass = await page.getAttribute('.card-wrapper .jp-card', 'class');
+  check('removing the number field clears the card type', !/jp-card-mastercard|jp-card-identified/.test(removedClass), removedClass);
 }

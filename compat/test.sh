@@ -192,7 +192,9 @@ import {
       />
     </div>
     <form ngxCardForm #card="ngxCardForm" [formGroup]="form" (cardTypeChange)="cardType.set($event)">
-      <input id="number" ngxCardNumber formControlName="number" />
+      @if (showNumber()) {
+        <input id="number" ngxCardNumber formControlName="number" />
+      }
       <input id="first" ngxCardName formControlName="first" />
       <input id="last" ngxCardName formControlName="last" />
       <input id="expiry" ngxCardExpiry formControlName="expiry" />
@@ -201,6 +203,7 @@ import {
     <output id="card-type">{{ cardType() }}</output>
     <output id="model">{{ form.value | json }}</output>
     <button id="fill" type="button" (click)="fill()">Fill</button>
+    <button id="remove-number" type="button" (click)="showNumber.set(false)">Remove number</button>
   `,
 })
 export class AppComponent {
@@ -212,6 +215,7 @@ export class AppComponent {
     cvc: new FormControl(''),
   });
   protected readonly cardType = signal<NgxCardType | null>(null);
+  protected readonly showNumber = signal(true);
 
   protected fill(): void {
     this.form.patchValue({ number: '5555555555554444' });
