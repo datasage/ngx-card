@@ -11,17 +11,17 @@
     "changelog": "conventional-changelog -p angular -i CHANGELOG.md -s"
   },
   "dependencies": {
-    "@angular/common": "^21.2.27",
-    "@angular/compiler": "^21.2.27",
-    "@angular/core": "^21.2.27",
-    "@angular/platform-browser": "^21.2.27",
+    "@angular/common": "^21.2.28",
+    "@angular/compiler": "^21.2.28",
+    "@angular/core": "^21.2.28",
+    "@angular/platform-browser": "^21.2.28",
     "rxjs": "~7.8.2",
     "tslib": "^2.3.0"
   },
   "devDependencies": {
-    "@angular/build": "^21.2.32",
-    "@angular/cli": "^21.2.32",
-    "@angular/compiler-cli": "^21.2.27",
+    "@angular/build": "^21.2.34",
+    "@angular/cli": "^21.2.34",
+    "@angular/compiler-cli": "^21.2.28",
     "@eslint/js": "^10.0.1",
     "@types/node": "22.20.7",
     "angular-eslint": "^21.4.0",
